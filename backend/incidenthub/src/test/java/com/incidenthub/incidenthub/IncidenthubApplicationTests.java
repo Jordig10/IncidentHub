@@ -1,10 +1,9 @@
 package com.incidenthub.incidenthub;
 
+import com.incidenthub.incidenthub.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class IncidenthubApplicationTests {
+class IncidenthubApplicationTests extends IntegrationTest {
 
 	@Test
 	void contextLoads() {
