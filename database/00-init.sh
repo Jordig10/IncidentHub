@@ -4,7 +4,8 @@
 # Para reinicializar:  docker compose down -v && docker compose up -d
 set -eu
 
-DIR="$(dirname "$0")"
+# Ruta fija: el entrypoint puede "sourcear" el script y entonces $0 no es fiable.
+DIR=/docker-entrypoint-initdb.d
 PSQL="psql -v ON_ERROR_STOP=1 --username $POSTGRES_USER"
 
 echo "[init] Creando roles y bases de datos"
