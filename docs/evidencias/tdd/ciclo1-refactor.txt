@@ -1,0 +1,6 @@
+# TDD ciclo 1 - REFACTOR - 2026-12-16T20:21:15+01:00
+# Orden: cd backend/incidenthub && ./mvnw test
+# Esperado: los mismos tests siguen pasando tras refactorizar
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.12 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.440 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest

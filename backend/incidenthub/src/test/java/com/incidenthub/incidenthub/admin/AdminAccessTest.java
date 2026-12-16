@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
@@ -28,7 +27,7 @@ class AdminAccessTest extends IntegrationTest {
     @DisplayName("ADMIN lista usuarios: 200 y sin hashes de contraseña")
     void adminCanListUsers() throws Exception {
         String token = login("admin1", "Admin1!");
-        mvc.perform(get("/api/admin/users").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+        getAs(token, "/api/admin/users")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].username", hasItem("empleado1")))
                 .andExpect(jsonPath("$[*].role", hasItem("ADMIN")))
@@ -40,7 +39,7 @@ class AdminAccessTest extends IntegrationTest {
     @DisplayName("EMPLOYEE llama al endpoint de admin: 403 y queda registrado ACCESS_DENIED")
     void employeeIsForbiddenAndAudited() throws Exception {
         String token = login("empleado1", "Empleado1!");
-        MvcResult res = mvc.perform(get("/api/admin/users").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+        MvcResult res = getAs(token, "/api/admin/users")
                 .andExpect(status().isForbidden())
                 .andReturn();
 
@@ -59,7 +58,7 @@ class AdminAccessTest extends IntegrationTest {
     @DisplayName("ANALYST tampoco puede: 403")
     void analystIsForbidden() throws Exception {
         String token = login("analista1", "Analista1!");
-        mvc.perform(get("/api/admin/users").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+        getAs(token, "/api/admin/users")
                 .andExpect(status().isForbidden());
     }
 
@@ -73,12 +72,12 @@ class AdminAccessTest extends IntegrationTest {
     @DisplayName("Registro interno: ADMIN lo consulta (200), EMPLOYEE no (403)")
     void auditLogOnlyForAdmin() throws Exception {
         String admin = login("admin1", "Admin1!");
-        mvc.perform(get("/api/admin/audit").header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+        getAs(admin, "/api/admin/audit")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].action", hasItem("LOGIN")));
 
         String employee = login("empleado1", "Empleado1!");
-        mvc.perform(get("/api/admin/audit").header(HttpHeaders.AUTHORIZATION, bearer(employee)))
+        getAs(employee, "/api/admin/audit")
                 .andExpect(status().isForbidden());
     }
 }

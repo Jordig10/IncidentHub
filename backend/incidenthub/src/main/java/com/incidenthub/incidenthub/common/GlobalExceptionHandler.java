@@ -1,6 +1,10 @@
 package com.incidenthub.incidenthub.common;
 
+import com.incidenthub.incidenthub.security.JsonSecurityHandlers;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -9,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -20,6 +25,12 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    private final JsonSecurityHandlers securityHandlers;
+
+    public GlobalExceptionHandler(JsonSecurityHandlers securityHandlers) {
+        this.securityHandlers = securityHandlers;
+    }
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> handleApi(ApiException ex, HttpServletRequest req) {
@@ -44,6 +55,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<ApiError> handleNotFound(NoResourceFoundException ex, HttpServletRequest req) {
         return build(HttpStatus.NOT_FOUND, "Recurso no encontrado", req);
+    }
+
+    /**
+     * Denegaciones de @PreAuthorize o de los servicios: mismo 403 JSON y mismo registro ACCESS_DENIED
+     * que las reglas de URL (si no, el manejador genérico de abajo las convertiría en 500).
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    void handleDenied(AccessDeniedException ex, HttpServletRequest req, HttpServletResponse res)
+            throws IOException, ServletException {
+        securityHandlers.forbidden().handle(req, res, ex);
     }
 
     @ExceptionHandler(Exception.class)
