@@ -1,9 +1,9 @@
 #!/bin/sh
 # Prueba de R07: separación de las dos bases y mínimo privilegio de cada usuario SQL.
-# Uso (desde la raíz del repo, con la base arrancada):  sh database/verify-permissions.sh
+# Uso (desde la raíz del repo, con la base arrancada):  sh db/tests/verify-permissions.sh
 # Resultado esperado: todas las líneas en OK y código de salida 0.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 set -a; . ./.env; set +a
 
 FAILS=0

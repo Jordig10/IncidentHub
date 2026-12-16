@@ -1,4 +1,4 @@
-# Evidencia R07 - permisos de las dos bases. Fecha: 2026-12-16T20:05:36+01:00. Orden: sh database/verify-permissions.sh
+# Evidencia R07 - permisos de las dos bases. Fecha: 2026-12-16T20:12:39+01:00. Orden: sh db/tests/verify-permissions.sh
 Linux 6.18.58.1-microsoft-standard-WSL2
 OK   (permitido) ih_app lee usuarios de su base
 OK   (denegado)  ih_app NO puede conectarse a la base interna

@@ -43,6 +43,6 @@ occurred_at          | action                 | outcome | request_id            
 
 ## Protección del registro
 
-- El usuario SQL `ih_audit` solo tiene `INSERT` y `SELECT`: no puede modificar ni borrar eventos. Lo comprueba `database/verify-permissions.sh`.
+- El usuario SQL `ih_audit` solo tiene `INSERT` y `SELECT`: no puede modificar ni borrar eventos. Lo comprueba `db/tests/verify-permissions.sh`.
 - El usuario de la app (`ih_app`) no tiene `CONNECT` sobre esta base.
 - La API no ofrece ningún endpoint para editar o borrar eventos. Solo el administrador puede leerlos.

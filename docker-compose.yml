@@ -2,7 +2,7 @@
 # Un único servidor PostgreSQL con DOS bases de datos separadas:
 #   - incidenthub_app   -> datos de la aplicación (usuario ih_app)
 #   - incidenthub_audit -> registro interno / trazabilidad (usuario ih_audit)
-# Cada usuario SQL solo puede conectarse a su base (ver database/00-init.sh).
+# Cada usuario SQL solo puede conectarse a su base (ver db/00-init.sh).
 # Las credenciales se leen de .env (no versionado). Copia .env.example a .env.
 
 services:
@@ -19,7 +19,7 @@ services:
       # Solo escucha en localhost: no se expone a la red.
       - "127.0.0.1:5432:5432"
     volumes:
-      - ./database:/docker-entrypoint-initdb.d:ro
+      - ./db:/docker-entrypoint-initdb.d:ro
       - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
