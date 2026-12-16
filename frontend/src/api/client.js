@@ -44,5 +44,16 @@ export async function logout() {
 }
 
 export const getMe = () => request('/me')
+
+// --- Incidentes (R02/R03) ---
+export const listIncidents = (status) =>
+  request(status ? `/incidents?status=${encodeURIComponent(status)}` : '/incidents')
+export const getIncident = (id) => request(`/incidents/${encodeURIComponent(id)}`)
+export const createIncident = (data) => request('/incidents', { method: 'POST', body: data })
+export const assignToMe = (id) => request(`/incidents/${encodeURIComponent(id)}/assign`, { method: 'POST', body: {} })
+export const changeStatus = (id, status) =>
+  request(`/incidents/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } })
+export const addComment = (id, body) =>
+  request(`/incidents/${encodeURIComponent(id)}/comments`, { method: 'POST', body: { body } })
 export const getUsers = () => request('/admin/users')
 export const getAuditLog = () => request('/admin/audit')
