@@ -1,0 +1,56 @@
+# Trazabilidad con la AA1.1, estado de los hitos y riesgos
+
+## Requisitos que cubre el MVP
+
+Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base de la aplicación y la base interna de registro; el antiguo R08 (auditoría) pasa a formar parte de R07.
+
+| Req. | Qué cubre el MVP | Estado (17 dic) | Issue |
+|---|---|---|---|
+| R01 | Login y logout locales con usuario y contraseña, tres perfiles, y alta de usuarios y cambio de rol por el administrador | Hecho | #5, #12 |
+| R02 | Incidente vinculado al reportante y al analista asignado; estados con reapertura validados en el servidor | Hecho | #1 |
+| R03 | Consulta según el perfil y comentarios de texto | Hecho | #1, #2 |
+| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Pendiente (19–23 dic) | — |
+| R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho (interfaz mínima) | #6, #2 |
+| R06 | API REST con contrato documentado en [api.md](api.md) | Hecho | #5, #1 |
+| R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([modelo-bd.md](modelo-bd.md)) | Hecho | #4, #11 |
+
+## Tres amenazas prioritarias
+
+| | E8 · Elevación de privilegios | E2 · IDOR (incidente ajeno) | E3 · XSS almacenado |
+|---|---|---|---|
+| **Requisito AA1.1** | R01, R07 | R02, R03 | R03, R05 |
+| **Flujo DFD** | 2.3 Verificar token y rol, F2.A5, F2.A7, TB1 | F1.5, P3 | F1.5, F1.6, D2 |
+| **Amenaza (STRIDE)** | Un empleado o analista llama directamente a la API de administración | Un empleado cambia el id de la URL para leer o comentar incidentes ajenos; un analista cambia el estado de un incidente que no es suyo | Un comentario con HTML o `<script>` se ejecuta en el navegador del analista |
+| **Requisito de seguridad** | La gestión de cuentas y del registro solo la hace ADMIN, comprobado en el servidor, y cada denegación queda registrada | En cada operación la API comprueba el permiso sobre el incidente concreto | El texto del usuario nunca se interpreta como HTML |
+| **Control** | Regla `/api/admin/** → hasRole(ADMIN)` más `@PreAuthorize` en `AdminController`; `ACCESS_DENIED` en `incidenthub_log`; el admin no puede cambiar su propio rol | `IncidentPolicy`: un empleado solo accede a sus incidentes y solo el analista asignado cambia el estado (403 + `ACCESS_DENIED`) | React escapa el texto (sin `dangerouslySetInnerHTML`), cabecera CSP `default-src 'none'` en la API y límite de longitud |
+| **Prueba** | `AdminAccessTest`, `AdminUserManagementTest` | `IncidentApiTest`: `employeeCannotReadOthersIncident`, `analystMustBeAssignee`, `comments` | `IncidentApiTest.comments`: la API guarda `<img src=x onerror=alert(1)>` como texto literal |
+| **Evidencia** | TDD: [red](evidencias/tdd/ciclo1-red.txt) → [green](evidencias/tdd/ciclo1-green.txt) → [refactor](evidencias/tdd/ciclo1-refactor.txt); ampliación: [red](evidencias/tdd/ciclo1b-admin-red.txt) → [green](evidencias/tdd/ciclo1b-admin-green.txt) → [refactor](evidencias/tdd/ciclo1b-admin-refactor.txt) | TDD: [red](evidencias/tdd/incidentes-permisos-red.txt) → [green](evidencias/tdd/incidentes-permisos-green.txt) → [refactor](evidencias/tdd/incidentes-permisos-refactor.txt); [captura 05](evidencias/capturas/hito-18dic/05-empleado2-solo-los-suyos.png): empleado2 no ve el incidente de empleado1 | Pendiente: prueba en el navegador con un comentario malicioso |
+
+## Cambio en el DFD
+
+R07 separa los datos. En el DFD1 se añade el almacén **D4 · Registro interno (base `incidenthub_log`)**, al otro lado de TB2, con flujos de solo escritura desde P2 (logins), P3 (cambios de estado y de cuentas) y P4 (descargas), y un flujo de lectura hacia el administrador. El resto de diagramas no cambia. Fichero editable: [dfd/Grup2_IncidentHub_DFD.drawio](dfd/Grup2_IncidentHub_DFD.drawio) (issue #3).
+
+## Estado de los hitos
+
+| Fecha | Qué pide el enunciado | Estado | Evidencia |
+|---|---|---|---|
+| 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
+| 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic; pendientes los merges a `develop` | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
+| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Pendiente | |
+| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Pendiente | |
+| 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
+
+## Desviaciones y riesgos
+
+| Tipo | Descripción | Tratamiento |
+|---|---|---|
+| Desviación | El hito del 11 dic se completó el 16 dic | Recuperado antes del hito del 18 |
+| Desviación | Los JWT se firman con Nimbus (incluido en Spring Security) y no con jjwt, como decía la AA1.1 | Decisión del equipo en [decisions.md](decisions.md) |
+| Desviación | Sin refresh token: solo un access token de 15 min | Aceptado: hay que volver a entrar cuando caduca |
+| Riesgo aceptado | Un cambio de rol no afecta al token que ya tiene el usuario; se aplica en su siguiente login | Como máximo 15 min, lo que dura el token |
+| Riesgo aceptado | Responder 403 a un incidente ajeno revela que ese id existe | Decisión del equipo en [decisions.md](decisions.md); los ids no dan más información y el acceso queda registrado |
+| Riesgo aceptado | La lista de tokens revocados vive en memoria y se pierde al reiniciar | Aceptable en local con una sola instancia; el token caduca en 15 min igualmente |
+| Riesgo aceptado | Si la base interna falla, la petición continúa y el error solo queda en el log del servidor | Prioriza la disponibilidad; revisar en la AA1.3 |
+| Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
+| Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
+| Riesgo pendiente | Las pruebas del backend aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes del 30 dic |
