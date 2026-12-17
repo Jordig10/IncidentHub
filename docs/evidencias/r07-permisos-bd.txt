@@ -1,0 +1,12 @@
+# Evidencia R07 - permisos de las dos bases. Fecha: 2026-12-16T20:12:39+01:00. Orden: sh db/tests/verify-permissions.sh
+Linux 6.18.58.1-microsoft-standard-WSL2
+OK   (permitido) ih_app lee usuarios de su base
+OK   (denegado)  ih_app NO puede conectarse a la base interna
+OK   (denegado)  ih_app NO puede crear tablas (sin DDL)
+OK   (denegado)  ih_app NO puede borrar el historial
+OK   (denegado)  ih_audit NO puede conectarse a la base de la app
+OK   (permitido) ih_audit lee el registro
+OK   (denegado)  ih_audit NO puede modificar eventos
+OK   (denegado)  ih_audit NO puede borrar eventos
+Fallos: 0
+exit=0

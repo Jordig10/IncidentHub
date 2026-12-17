@@ -1,0 +1,12 @@
+# Secretos locales: NUNCA al repositorio
+.env
+*.env.local
+
+# Ficheros subidos en local (evidencias)
+storage/
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
