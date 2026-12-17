@@ -1,0 +1,8 @@
+# Incidentes (R02/R03, E2, E5) - GREEN - 2026-12-16T21:29:34+01:00
+# Orden: cd backend/incidenthub && ./mvnw test
+# Esperado: todos los tests pasan
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.20 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.441 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.31 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest

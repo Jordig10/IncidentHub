@@ -28,6 +28,7 @@ Contraseñas (ni en claro ni con hash), tokens JWT, cabeceras `Authorization`, c
 | `LOGOUT` | Cierre de sesión | `SUCCESS` | `USER` |
 | `ACCESS_DENIED` | Una petición autenticada pide algo que su rol no permite (403) | `DENIED` | ruta en `detail` |
 | `INCIDENT_CREATE` | Alta de incidente | `SUCCESS` | `INCIDENT` |
+| `INCIDENT_ASSIGN` | Un analista se asigna un incidente | `SUCCESS` | `INCIDENT` |
 | `INCIDENT_STATUS_CHANGE` | Cambio de estado | `SUCCESS` / `FAILURE` | `INCIDENT`, `detail` = `ORIGEN->DESTINO` |
 | `EVIDENCE_UPLOAD` / `EVIDENCE_DOWNLOAD` | Subida y descarga de ficheros (R04) | `SUCCESS` / `DENIED` | `EVIDENCE` |
 
