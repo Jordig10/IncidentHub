@@ -1,6 +1,7 @@
 package com.incidenthub.incidenthub.support;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -9,6 +10,7 @@ import com.jayway.jsonpath.JsonPath;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
@@ -36,12 +39,12 @@ import org.testcontainers.utility.MountableFile;
 public abstract class IntegrationTest {
 
     private static final String APP_PW = UUID.randomUUID().toString();
-    private static final String AUDIT_PW = UUID.randomUUID().toString();
+    private static final String LOG_PW = UUID.randomUUID().toString();
 
     /** Contenedor compartido por todas las clases de test (se arranca una sola vez). */
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.6-alpine")
             .withEnv("APP_DB_PASSWORD", APP_PW)
-            .withEnv("LOG_DB_PASSWORD", AUDIT_PW)
+            .withEnv("LOG_DB_PASSWORD", LOG_PW)
             .withCopyFileToContainer(
                     MountableFile.forHostPath(Path.of("../../db").toAbsolutePath().normalize(), 0755),
                     "/docker-entrypoint-initdb.d/");
@@ -56,7 +59,7 @@ public abstract class IntegrationTest {
         r.add("spring.datasource.url", () -> base + "incidenthub_app");
         r.add("spring.datasource.password", () -> APP_PW);
         r.add("incidenthub.audit.datasource.url", () -> base + "incidenthub_log");
-        r.add("incidenthub.audit.datasource.password", () -> AUDIT_PW);
+        r.add("incidenthub.audit.datasource.password", () -> LOG_PW);
         byte[] secret = new byte[48];
         new SecureRandom().nextBytes(secret);
         r.add("incidenthub.jwt.secret", () -> Base64.getEncoder().encodeToString(secret));
@@ -91,5 +94,25 @@ public abstract class IntegrationTest {
     /** GET autenticado con el token indicado. */
     protected ResultActions getAs(String token, String url) throws Exception {
         return mvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, bearer(token)));
+    }
+
+    /** POST con cuerpo JSON y el token indicado. */
+    protected ResultActions postAs(String token, String url, String json) throws Exception {
+        return mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** PATCH con cuerpo JSON y el token indicado. */
+    protected ResultActions patchAs(String token, String url, String json) throws Exception {
+        return mvc.perform(patch(url).header(HttpHeaders.AUTHORIZATION, bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** Evento de la base interna generado por una petición, buscado por su cabecera X-Request-Id. */
+    protected Map<String, Object> auditEventFor(MvcResult res) {
+        UUID requestId = UUID.fromString(res.getResponse().getHeader("X-Request-Id"));
+        return auditDb().sql("SELECT * FROM audit_event WHERE request_id = :id")
+                .param("id", requestId)
+                .query().singleRow();
     }
 }

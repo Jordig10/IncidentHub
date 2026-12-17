@@ -54,4 +54,6 @@ public class User {
     public Role getRole() { return role; }
     public boolean isEnabled() { return enabled; }
     public Instant getCreatedAt() { return createdAt; }
+
+    public void changeRole(Role newRole) { this.role = newRole; }
 }

@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.incidenthub.incidenthub.support.IntegrationTest;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
@@ -43,11 +42,7 @@ class AdminAccessTest extends IntegrationTest {
                 .andExpect(status().isForbidden())
                 .andReturn();
 
-        UUID requestId = UUID.fromString(res.getResponse().getHeader("X-Request-Id"));
-        Map<String, Object> event = auditDb()
-                .sql("SELECT * FROM audit_event WHERE request_id = :id")
-                .param("id", requestId)
-                .query().singleRow();
+        Map<String, Object> event = auditEventFor(res);
         assertThat(event.get("action")).isEqualTo("ACCESS_DENIED");
         assertThat(event.get("outcome")).isEqualTo("DENIED");
         assertThat(event.get("actor_id")).isNotNull();

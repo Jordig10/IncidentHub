@@ -1,0 +1,9 @@
+# TDD ciclo 1 (ampliación R01 admin) - REFACTOR - 2026-12-17T17:33:27+01:00
+# Orden: cd backend/incidenthub && ./mvnw test
+# Esperado: PASA toda la suite (sin cambios de comportamiento)
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.24 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.394 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.396 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.28 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest

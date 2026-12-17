@@ -1,0 +1,4 @@
+# TDD ciclo 1 (ampliación R01 admin) - GREEN - 2026-12-17T17:32:19+01:00
+# Orden: cd backend/incidenthub && ./mvnw test -Dtest=AdminUserManagementTest
+# Esperado: PASA (9/9)
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.66 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
