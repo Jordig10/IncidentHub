@@ -1,0 +1,95 @@
+package com.incidenthub.incidenthub.support;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.incidenthub.incidenthub.audit.AuditDataSourceConfig;
+import com.jayway.jsonpath.JsonPath;
+import java.nio.file.Path;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.UUID;
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.MountableFile;
+
+/**
+ * Base de los tests de integración: arranca la aplicación completa contra un PostgreSQL real
+ * (Testcontainers) inicializado con los MISMOS scripts de db/ que usa docker compose.
+ * Así se prueban las dos bases, los usuarios SQL separados y los datos ficticios.
+ * Todas las credenciales son aleatorias y solo existen durante la ejecución.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+public abstract class IntegrationTest {
+
+    private static final String APP_PW = UUID.randomUUID().toString();
+    private static final String AUDIT_PW = UUID.randomUUID().toString();
+
+    /** Contenedor compartido por todas las clases de test (se arranca una sola vez). */
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.6-alpine")
+            .withEnv("APP_DB_PASSWORD", APP_PW)
+            .withEnv("AUDIT_DB_PASSWORD", AUDIT_PW)
+            .withCopyFileToContainer(
+                    MountableFile.forHostPath(Path.of("../../db").toAbsolutePath().normalize(), 0755),
+                    "/docker-entrypoint-initdb.d/");
+
+    static {
+        POSTGRES.start();
+    }
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry r) {
+        String base = "jdbc:postgresql://" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/";
+        r.add("spring.datasource.url", () -> base + "incidenthub_app");
+        r.add("spring.datasource.password", () -> APP_PW);
+        r.add("incidenthub.audit.datasource.url", () -> base + "incidenthub_audit");
+        r.add("incidenthub.audit.datasource.password", () -> AUDIT_PW);
+        byte[] secret = new byte[48];
+        new SecureRandom().nextBytes(secret);
+        r.add("incidenthub.jwt.secret", () -> Base64.getEncoder().encodeToString(secret));
+    }
+
+    @Autowired
+    protected MockMvc mvc;
+
+    @Autowired
+    @Qualifier(AuditDataSourceConfig.QUALIFIER)
+    private DataSource auditDataSource;
+
+    /** Acceso de solo lectura a la base interna para comprobar lo registrado. */
+    protected JdbcClient auditDb() {
+        return JdbcClient.create(auditDataSource);
+    }
+
+    /** Inicia sesión con una cuenta de db/app/02-seed.sql y devuelve el access token. */
+    protected String login(String username, String password) throws Exception {
+        String body = mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.accessToken");
+    }
+
+    protected static String bearer(String token) {
+        return "Bearer " + token;
+    }
+
+    /** GET autenticado con el token indicado. */
+    protected ResultActions getAs(String token, String url) throws Exception {
+        return mvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, bearer(token)));
+    }
+}
