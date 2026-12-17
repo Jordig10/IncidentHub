@@ -1,116 +1,103 @@
-# Decisiones técnicas y prompts de cada hito
+# Decisiones técnicas y prompts de cada etapa
 
-Cada hito empieza con un prompt estructurado (CONTEXTO, REQUERIMIENTOS, LIMITACIONES, ENTREGABLES) que el equipo da a la IA agéntica (Claude Code en Visual Studio Code). Debajo de cada prompt están las decisiones que tomó el equipo durante ese hito.
+Para cada etapa del proyecto escribimos un prompt con la misma estructura (CONTEXTO, REQUERIMIENTOS, LIMITACIONES y ENTREGABLES) y se lo damos a la IA agéntica que usamos, Claude Code dentro de Visual Studio Code. Debajo de cada prompt apuntamos las decisiones que fuimos tomando como equipo durante esa etapa.
 
 ---
 
-## Hito 11 de diciembre: dos bases de datos y primer circuito React → API → SQL
+## 11 de diciembre: ponemos en marcha el proyecto y la web ya lee datos
 
 ### Prompt
 
-El trabajo de este hito se empezó con un prompt informal. El 17 de diciembre el equipo lo reescribió con esta estructura y comparó lo pedido con lo obtenido.
+Esta etapa la empezamos con un prompt bastante informal. El 17 de diciembre lo reescribimos con esta estructura y comparamos lo que habíamos pedido con lo que realmente obtuvimos.
 
 ```text
 CONTEXTO
-Somos el Grup 2 (Jordi Gómez y Sergi Pons) y desarrollamos IncidentHub para la actividad AA1.2 "Desenvolupament segur". Es un gestor de incidencias de seguridad para pymes, con tres perfiles: Empleado (reporta y ve sus incidentes), Analista (gestiona incidentes) y Administrador (usuarios y roles). Partimos del diseño del AA1.1 (requisitos R01-R07, DFD y STRIDE), que tienes en docs/referencia/informe_AA1.1.pdf, y del enunciado en docs/referencia/AA1.2_Desenvolupament_Segur.pdf. Léelos antes de empezar.
-Stack fijado en el AA1.1: Java 25, Spring Boot 4.1.x con Maven Wrapper, React 19 con Vite, PostgreSQL 18. Todo debe ejecutarse en local y en Linux, sin servicios externos.
-En este hito queremos la base del proyecto: estructura, dos bases de datos separadas y un primer circuito React → API → SQL.
+Somos el Jordi y Sergi y estamos desarrollando IncidentHub para la actividad AA1.2. Es un gestor de incidencias de seguridad pensado para pymes, con tres perfiles: el Empleado, que reporta incidentes y ve los suyos; el Analista, que los gestiona; y el Administrador, que se encarga de los usuarios y los roles. Partimos del diseño que hicimos en el AA1.1, que tienes en docs/referencia/informe_AA1.1.pdf, y del enunciado, que está en docs/referencia/AA1.2_Desenvolupament_Segur.pdf. Léelos antes de empezar.
+El stack ya lo fijamos en el AA1.1: Java 25, Spring Boot 4.1.3 con Maven Wrapper, React 19 con Vite y PostgreSQL 18. Todo tiene que funcionar en local y en Linux, sin depender de servicios externos.
+En esta etapa queremos tener la base del proyecto: la estructura, las dos bases de datos separadas y un primer circuito React -> API -> SQL.
 
 REQUERIMIENTOS
 Por orden:
-1. Revisa lo que ya existe en el repositorio y propón la estructura final antes de tocar nada: backend/, frontend/, db/app/, db/log/, docs/ y README.md.
-2. Bases de datos (R07). Crea dos bases PostgreSQL separadas, no dos tablas:
-   - incidenthub_app: cuentas, roles, incidentes, estados, comentarios y metadatos de ficheros.
-   - incidenthub_log: solo eventos de trazabilidad.
-   Para cada base, prepara un script de esquema y otro de datos ficticios (tres cuentas de ejemplo, una por perfil, y algunos incidentes).
-3. Roles SQL con mínimo privilegio. Crea una cuenta para la base de la app y otra para la base de logs (solo inserción y lectura). Quita el permiso CONNECT por defecto (PUBLIC) para que la cuenta de la app no pueda conectarse a incidenthub_log. Incluye un script o comando que demuestre que ese acceso falla.
-4. Formato de log. Define la tabla de eventos de incidenthub_log con: fecha y hora, acción, resultado, identificador de petición y, si procede, id del actor y id del recurso. No se guardan nunca contraseñas, tokens ni cuerpos de petición. Documenta el formato y los valores posibles de acción y resultado en docs/formato-logs.md.
-5. Backend. Genera el esqueleto de Spring Boot con Spring Web, Spring Security, Spring Data JPA, Validation y PostgreSQL Driver. Configura dos fuentes de datos: JPA para la base de la app y JDBC con consultas parametrizadas para la base de logs. Separa controlador, servicio, repositorio, modelo y DTOs. Añade un filtro que asigne un identificador a cada petición.
-6. Primer endpoint. GET /api/incidents devuelve la lista de incidentes de ejemplo (sin autenticación de momento; configura Spring Security de forma explícita y temporal para solo ese endpoint y déjalo marcado con un TODO).
-7. Frontend. Crea el proyecto React con Vite en frontend/, con proxy de desarrollo al backend (puerto 8080), y una pantalla que muestre la lista de incidentes leída desde la API. React nunca accede a las bases ni a los ficheros.
-8. README.md con los comandos verificados en Linux para: crear las dos bases y sus roles, cargar los datos ficticios, arrancar el backend y el frontend.
+1. Antes de tocar nada, revisa lo que ya hay en el repositorio y propónnos una estructura final con las carpetas backend/, frontend/, db/app/, db/log/ y docs/, además del README.md.
+2. Necesitamos dos bases de datos PostgreSQL separadas (R07), no dos tablas dentro de la misma: incidenthub_app, donde van las cuentas, los roles, los incidentes, los estados, los comentarios y los metadatos de los ficheros, e incidenthub_log, que solo guarda los eventos de trazabilidad. Para cada una prepara un script con el esquema y otro con datos ficticios, que incluya tres cuentas de ejemplo (una por perfil) y algunos incidentes.
+3. Cada base tiene que tener su propia cuenta SQL con el mínimo privilegio: una para la base de la app y otra para la base de logs que solo pueda insertar y leer. Quita el permiso CONNECT que PostgreSQL da por defecto a PUBLIC, para que la cuenta de la app no pueda conectarse a incidenthub_log, e incluye un script o un comando que demuestre que ese acceso falla.
+4. La tabla de eventos de incidenthub_log debe guardar la fecha y hora, la acción, el resultado, el identificador de la petición y, cuando tenga sentido, el id del actor y el del recurso, pero nunca contraseñas, tokens ni cuerpos de petición. Documenta este formato, con los valores posibles de acción y de resultado, en docs/formato-logs.md.
+5. Configura dos fuentes de datos, separa bien el controlador, el servicio, el repositorio, el modelo y los DTOs, y añade un filtro que asigne un identificador a cada petición.
+6. Como primer endpoint, GET /api/incidents tiene que devolver la lista de incidentes de ejemplo. De momento va sin autenticación, así que configura Spring Security de forma temporal solo para ese endpoint y déjalo marcado con un TODO.
+7. La estructura del frontend ya esta generada, pon un proxy de desarrollo hacia el backend (puerto 8080) y una pantalla que muestre la lista de incidentes que llega de la API. React nunca debe acceder directamente a las bases ni a los ficheros.
+8. Escribe en el README.md los comandos, verificados en Linux, para crear las dos bases y sus roles, cargar los datos ficticios y arrancar el backend y el frontend.
 
 LIMITACIONES
-- Respeta la arquitectura existente y los identificadores R01-R07 del AA1.1.
-- No incluyas dependencias innecesarias ni versiones sin fijar.
-- No subas secretos: credenciales en un fichero local ignorado por Git y un fichero de ejemplo con valores falsos.
-- Todas las consultas SQL deben ser parametrizadas.
+- Respeta la arquitectura que ya existe y los identificadores R01-R07 del AA1.1.
+- No añadas dependencias innecesarias ni dejes versiones sin fijar.
+- No subas ningún secreto: las credenciales van en un fichero local ignorado por Git, y en el repositorio solo queda un fichero de ejemplo con valores falsos.
+- Todas las consultas SQL tienen que ser parametrizadas.
 - Comenta el código y mantén una estructura de componentes clara.
-- Trabaja en una rama feature/* creada desde develop. No hagas push ni merge; propónme los mensajes de commit y yo los hago.
-- Si algo del enunciado es ambiguo o tienes que tomar una decisión importante, pregúntame antes.
+- Trabaja en una rama feature/* creada desde develop.
+- Si algo del enunciado es ambiguo o tienes que tomar una decisión importante, pregúntanos antes.
 
 ENTREGABLES
-- Estructura del repositorio con backend, frontend y scripts SQL de las dos bases (esquema, roles y datos ficticios).
-- Pantalla React que lee incidentes de incidenthub_app a través de la API.
-- docs/formato-logs.md con el formato de trazabilidad.
-- README.md con los pasos verificados en Linux.
-- Entradas nuevas en docs/decisions.md para cada decisión tomada (contexto, alternativas, criterio de elección, cómo se ha verificado y un límite), más una sección de próximos pasos.
+- La estructura del repositorio con el backend, el frontend y los scripts SQL de las dos bases (esquema, roles y datos ficticios).
+- Una pantalla de React que lea los incidentes de incidenthub_app a través de la API.
+- El documento docs/formato-logs.md con el formato de la trazabilidad.
+- El README.md con los pasos verificados en Linux.
+- Nuevas entradas en docs/decisions.md para cada decisión tomada (contexto, alternativas, criterio de elección, cómo se ha verificado y un límite), junto con una sección de próximos pasos.
 ```
 
-### Decisiones del equipo durante el hito
+### Decisiones del equipo durante esta etapa
 
-- **Estructura del repositorio.** En la raíz solo van `backend/`, `db/`, `docs/` y `frontend/`. Los scripts SQL van en `db/` (`db/app`, `db/log` y `db/tests`), la carpeta que ya existía, y no en una carpeta nueva `database/`. Se borró una carpeta `incidenthub/` que había aparecido en la raíz sin motivo.
-- **Bases de datos en Docker.** Docker Desktop con Docker Compose y datos ficticios: un contenedor PostgreSQL con las dos bases separadas.
-- **Entorno de pruebas.** De momento se prueba desde Windows. Para las pruebas en Linux se usa WSL (Ubuntu).
-- **GitFlow.** `develop` debe acabar integrando todo, siempre mediante PR vinculadas a una issue.
-- **Reparto de trabajo.** Reparto 50/50 entre Jordi y Sergi de commits, issues y PR, con autoría identificable. Los commits de Sergi los hace él con su propia cuenta de GitHub. Se hicieron en una sesión conjunta (Sergi conectado por AnyDesk) y después se quitaron sus credenciales del ordenador.
-- **Prompts estructurados.** El prompt de este hito se escribió con la estructura que recomendó el profesor, después de hacer el trabajo. A partir de este hito, cada hito empieza con un prompt de este tipo.
-- **La IA no es coautora de los commits.** Se reescribió el historial (rebase) para quitar la línea `Co-Authored-By` de la IA de todos los commits, y no se añade en los nuevos.
+- Decidimos que en la raíz del repositorio solo estén `backend/`, `db/`, `docs/` y `frontend/`. Los scripts SQL los dejamos en `db/` (`db/app`, `db/log` y `db/tests`), que es la carpeta que ya existía, en lugar de crear una nueva `database/`. También borramos una carpeta `incidenthub/` que había aparecido en la raíz sin ningún motivo.
+- Las bases de datos las levantamos con Docker Desktop y Docker Compose, en un único contenedor de PostgreSQL con las dos bases separadas y los datos ficticios.
+- De momento probamos desde Windows, y para las pruebas en Linux usamos WSL con Ubuntu.
+- Siguiendo GitFlow, `develop` tiene que acabar integrando todo el trabajo, y siempre a través de PR vinculadas a una issue.
+- El prompt de esta etapa lo escribimos después de hacer el trabajo, siguiendo la estructura que nos recomendó el profesor. A partir de ahora, cada etapa empezará con un prompt de este tipo.
 
 ---
 
-## Hito 18 de diciembre: recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD
+## 18 de diciembre: cada perfil puede entrar y hacer sus tareas
 
 ### Prompt
 
 ```text
 CONTEXTO
-Seguimos con IncidentHub (Grup 2, AA1.2). Ya existe la estructura del hito anterior: dos bases PostgreSQL separadas (incidenthub_app e incidenthub_log) con roles de mínimo privilegio, backend en Spring Boot 4.1 con dos fuentes de datos, frontend en React con Vite y una pantalla que lista incidentes. Revisa el repositorio, docs/decisions.md y docs/referencia/ antes de empezar.
-En este hito queremos los recorridos principales con los tres perfiles, los permisos comprobados en el servidor y el primer ciclo TDD.
+Seguimos con el proyecto. Ya tenemos la estructura de la etapa anterior: dos bases PostgreSQL separadas (incidenthub_app e incidenthub_log) con roles de mínimo privilegio, un backend en Spring Boot con dos fuentes de datos y un frontend en React con Vite con una pantalla que lista los incidentes. Antes de empezar, revisa el repositorio, docs/decisions.md y docs/referencia/.
+En esta etapa queremos que los tres perfiles puedan hacer sus recorridos principales, con los permisos comprobados en el servidor, y hacer el primer ciclo TDD.
 
 REQUERIMIENTOS
 Por orden:
-1. Autenticación (R01). Inicio y cierre de sesión con usuario y contraseña propios, usando JWT de vida corta como decidimos en el AA1.1 (añade la librería jjwt con versión fijada). Las contraseñas se guardan con el PasswordEncoder de Spring (BCrypt). Actualiza los datos ficticios con las tres cuentas de ejemplo.
-2. Autorización. En cada operación protegida la API comprueba identidad, rol y permiso sobre el recurso concreto (que un empleado solo acceda a sus incidentes). Nada de control de permisos solo en React.
-3. Recorridos completos con los tres perfiles (R02 y R03):
-   - Empleado: crea un incidente y consulta solo los suyos.
-   - Analista: ve todos los incidentes, se asigna uno, cambia su estado y añade un comentario.
-   - Administrador: crea un usuario y cambia su rol.
-4. Estados. Flujo Reportado → Triado → En investigación → Contenido → Cerrado, con reapertura. Valida en el servidor los datos de entrada y las transiciones permitidas según el perfil; una transición inválida devuelve un error claro.
-5. Registro interno. Guarda en incidenthub_log, con el formato de docs/formato-logs.md, como mínimo cada inicio de sesión fallido y cada cambio de estado.
-6. Frontend. Pantalla de login y una vista por perfil con sus acciones. Muestra los errores de la API de forma comprensible.
-7. Primer ciclo TDD sobre permisos y contrato HTTP, en tres pasos separados:
-   - Red: escribe primero las pruebas y para. Casos mínimos: un empleado que pide el incidente de otro recibe 403; un empleado que intenta cambiar un estado recibe 403; una transición no permitida devuelve error; peticiones sin token reciben 401; y los casos válidos devuelven 200/201.
-   - Green: implementa lo mínimo para que pasen.
-   - Refactor: mejora el código sin cambiar el comportamiento.
-   Avísame al final de cada paso para hacer un commit distinto en cada uno.
-8. Documenta en docs/api.md las operaciones principales: datos de entrada, permisos, respuestas y errores.
+1. Queremos que cada usuario pueda iniciar y cerrar sesión con su propio usuario y contraseña (R01), usando JWT de vida corta como decidimos en el AA1.1 y añadiendo la librería jjwt con la versión fijada. Las contraseñas se guardan con el PasswordEncoder de Spring (BCrypt), y los datos ficticios tienen que incluir las tres cuentas de ejemplo.
+2. En cada operación protegida, la API tiene que comprobar quién es el usuario, qué rol tiene y si puede acceder a ese recurso en concreto; por ejemplo, un empleado solo puede acceder a sus propios incidentes. El control de permisos nunca puede quedarse solo en React.
+3. Cada perfil tiene que poder hacer su recorrido completo (R02 y R03): el empleado crea un incidente y consulta solo los suyos, el analista ve todos los incidentes, se asigna uno, cambia su estado y añade un comentario, y el administrador crea un usuario y le cambia el rol.
+4. Los incidentes siguen el flujo Reportado -> Triado -> En investigación -> Contenido -> Cerrado, con la posibilidad de reabrirlos. El servidor valida los datos de entrada y las transiciones que puede hacer cada perfil, y si una transición no es válida devuelve un error.
+5. En incidenthub_log hay que guardar, con el formato de docs/formato-logs.md, como mínimo cada inicio de sesión fallido y cada cambio de estado.
+6. El frontend necesita una pantalla de login y una vista para cada perfil con sus acciones, y tiene que mostrar los errores de la API de forma que se entiendan.
+7. Haz el primer ciclo TDD sobre los permisos y el contrato HTTP en tres pasos separados. Primero, en Red, escribe solo las pruebas y para, como mínimo tienen que comprobar que un empleado que pide el incidente de otro recibe un 403, que un empleado que intenta cambiar un estado recibe un 403, que una transición no permitida devuelve un error, que una petición sin token recibe un 401 y que los casos válidos devuelven 200 o 201. Después, en Green, implementa lo mínimo para que pasen y, por último, en Refactor, mejora el código sin cambiar su comportamiento. Avísanos al final de cada paso para hacer un commit distinto en cada uno.
+8. Documenta en docs/api.md las operaciones principales: qué datos reciben, qué permisos piden, qué responden y qué errores pueden devolver.
 
 LIMITACIONES
-- Respeta la arquitectura existente y los identificadores R01-R07.
-- No incluyas dependencias innecesarias y fija sus versiones.
-- Consultas parametrizadas siempre. Nunca registres contraseñas, tokens ni cuerpos de petición, ni los muestres en errores.
-- Ningún secreto (clave de firma del JWT incluida) en el repositorio.
-- Las pruebas se ejecutan en Linux local con datos ficticios y sin servicios externos.
+- Respeta la arquitectura que ya existe y los identificadores R01-R07.
+- No añadas dependencias innecesarias y fija sus versiones.
+- Usa siempre consultas parametrizadas. Nunca registres contraseñas, tokens ni cuerpos de petición, ni los muestres en los errores.
+- No dejes ningún secreto en el repositorio, tampoco la clave de firma del JWT.
+- Las pruebas se ejecutan en Linux local, con datos ficticios y sin servicios externos.
 - Comenta el código y mantén una estructura de componentes clara.
-- Trabaja en ramas feature/* desde develop, una por funcionalidad. No hagas push ni merge; propónme los mensajes de commit.
-- Si tienes que tomar una decisión importante o algo no queda claro, pregúntame antes.
+- Trabaja en ramas feature/* creadas desde develop, una por funcionalidad.
+- Si tienes que tomar una decisión importante o algo no queda claro, pregúntanos antes.
 
 ENTREGABLES
-- Login y recorridos completos de los tres perfiles, con permisos en el servidor.
-- Eventos de login fallido y cambio de estado guardados en incidenthub_log.
-- Pruebas del primer ciclo TDD, con los commits Red, Green y Refactor separados.
-- docs/api.md con el contrato de la API.
-- README.md actualizado con los tres comandos de prueba (orden, resultado esperado y resultado obtenido) y las tres cuentas de ejemplo.
-- Entradas nuevas en docs/decisions.md (contexto, alternativas, criterio, verificación y límite) y próximos pasos.
+- El login y los recorridos completos de los tres perfiles, con los permisos comprobados en el servidor.
+- Los eventos de inicio de sesión fallido y de cambio de estado guardados en incidenthub_log.
+- Las pruebas del primer ciclo TDD, con commits separados para Red, Green y Refactor.
+- El documento docs/api.md con el contrato de la API.
+- El README.md actualizado con los tres comandos de prueba (orden, resultado esperado y resultado obtenido) y las tres cuentas de ejemplo.
+- Nuevas entradas en docs/decisions.md (contexto, alternativas, criterio, verificación y límite), junto con los próximos pasos.
 ```
 
-### Decisiones del equipo durante el hito
+### Decisiones del equipo durante esta etapa
 
-- **Librería JWT.** Se mantiene Nimbus, que ya viene con Spring Security (`spring-boot-starter-oauth2-resource-server`), en lugar de añadir jjwt. Tener dos librerías de JWT sería una dependencia innecesaria.
-- **Nombre de la base de registro.** La base interna se llama `incidenthub_log`, con el usuario SQL `ih_log`, como en el prompt. Antes se llamaba `incidenthub_audit`.
-- **Incidente de otro empleado.** Si un empleado pide un incidente que no es suyo, la API responde 403 y registra `ACCESS_DENIED`. Antes respondía 404.
-- **Frontend mínimo.** En este hito la interfaz es la mínima para hacer los recorridos. Más adelante se trabajará en profundidad, con una librería de componentes.
-- **Evidencias con capturas.** Se guardan capturas de lo que ve y puede hacer cada perfil, además de la salida de las pruebas.
-- **Documentación imprescindible.** En `docs/` solo va lo que pide el enunciado: decisiones, contrato de la API, modelo de las bases, trazabilidad, DFD y evidencias.
-- **Sesión conjunta para la parte de Sergi.** El ciclo TDD de permisos sobre el incidente y las pantallas por perfil los hace Sergi con su cuenta, en una sesión conjunta.
+- Para los JWT nos quedamos con Nimbus, que ya viene con Spring Security (`spring-boot-starter-oauth2-resource-server`), en lugar de añadir jjwt, porque tener dos librerías de JWT sería una dependencia innecesaria.
+- La base interna se llama `incidenthub_log`, con el usuario SQL `ih_log`, tal como pusimos en el prompt. Antes se llamaba `incidenthub_audit`.
+- Cuando un empleado pide un incidente que no es suyo, la API responde ahora con un 403 y registra `ACCESS_DENIED`. Antes respondía con un 404.
+- En esta etapa la interfaz es la mínima necesaria para hacer los recorridos. Más adelante la trabajaremos a fondo, con una librería de componentes.
+- Como evidencias guardamos capturas de lo que ve y puede hacer cada perfil, además de la salida de las pruebas.
+- En `docs/` solo ponemos lo que pide el enunciado: las decisiones, el contrato de la API, el modelo de las bases, la trazabilidad, los DFD y las evidencias.
