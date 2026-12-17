@@ -23,6 +23,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,6 +97,9 @@ public class IncidentService {
     @Transactional
     public IncidentDetail changeStatus(CurrentUser analyst, Long id, IncidentStatus target) {
         Incident incident = findVisible(analyst, id);
+        if (!analyst.id().equals(incident.getAssigneeId())) {
+            throw new AccessDeniedException("El incidente no está asignado a este analista");
+        }
         IncidentStatus from = incident.getStatus();
         String transition = from + "->" + target;
 
@@ -120,12 +124,16 @@ public class IncidentService {
     }
 
     /**
-     * Devuelve el incidente solo si el usuario puede verlo. Si no puede, responde igual que si no
-     * existiera (404) para no revelar qué ids existen.
+     * Devuelve el incidente si el usuario puede verlo: 404 si no existe y 403 (registrado como
+     * ACCESS_DENIED) si es de otro empleado.
      */
     private Incident findVisible(CurrentUser user, Long id) {
-        return (user.is(Role.EMPLOYEE) ? incidents.findByIdAndReporterId(id, user.id()) : incidents.findById(id))
+        Incident incident = incidents.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, NOT_FOUND));
+        if (user.is(Role.EMPLOYEE) && !user.id().equals(incident.getReporterId())) {
+            throw new AccessDeniedException("El incidente no pertenece a este empleado");
+        }
+        return incident;
     }
 
     private IncidentDetail detail(Incident i) {
