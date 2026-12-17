@@ -1,0 +1,4 @@
+# TDD ciclo 1 (permisos sobre el incidente) - GREEN - 2026-12-17T17:35:55+01:00
+# Orden: cd backend/incidenthub && ./mvnw test -Dtest=IncidentApiTest
+# Esperado: PASA (15/15)
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.74 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -25,6 +26,8 @@ import org.springframework.test.web.servlet.ResultActions;
 /**
  * R02 / R03 · Contrato HTTP de incidentes, estados y comentarios.
  * Amenazas: E2 (IDOR, acceso a incidentes ajenos) y E5 (cambio de estado sin traza).
+ * Permiso sobre el recurso: un empleado solo accede a sus incidentes y un analista solo cambia
+ * el estado de los incidentes que tiene asignados. Ambos casos responden 403 y quedan registrados.
  * Cada test crea sus propios incidentes para no depender del orden de ejecución.
  */
 class IncidentApiTest extends IntegrationTest {
@@ -59,6 +62,10 @@ class IncidentApiTest extends IntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    private void assign(long id) throws Exception {
+        postJson(analista, "/api/incidents/" + id + "/assign", "{}").andExpect(status().isOk());
     }
 
     private Map<String, Object> auditEventOf(MvcResult res) {
@@ -127,14 +134,34 @@ class IncidentApiTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("IDOR: empleado2 pide el incidente de empleado1 → 404; el propietario → 200")
+    @DisplayName("IDOR: empleado2 pide el incidente de empleado1 → 403 y ACCESS_DENIED; el propietario → 200")
     void employeeCannotReadOthersIncident() throws Exception {
         long id = createIncident(empleado1);
-        getAs(empleado2, "/api/incidents/" + id).andExpect(status().isNotFound());
+        MvcResult denied = getAs(empleado2, "/api/incidents/" + id)
+                .andExpect(status().isForbidden())
+                .andReturn();
+        Map<String, Object> event = auditEventOf(denied);
+        assertThat(event.get("action")).isEqualTo("ACCESS_DENIED");
+        assertThat(event.get("outcome")).isEqualTo("DENIED");
+
         getAs(empleado1, "/api/incidents/" + id)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.history[0].toStatus").value("REPORTED"));
+    }
+
+    @Test
+    @DisplayName("Incidente inexistente: 404")
+    void unknownIncidentIsNotFound() throws Exception {
+        getAs(analista, "/api/incidents/999999").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Sin token: 401 al listar y al crear")
+    void anonymousIsUnauthorized() throws Exception {
+        mvc.perform(get("/api/incidents")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/incidents").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -171,9 +198,36 @@ class IncidentApiTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("El analista solo cambia el estado de incidentes asignados a él: 403 si no lo está")
+    void analystMustBeAssignee() throws Exception {
+        long id = createIncident(empleado1);
+        patchJson(analista, "/api/incidents/" + id + "/status", "{\"status\":\"TRIAGED\"}")
+                .andExpect(status().isForbidden());
+        getAs(analista, "/api/incidents/" + id).andExpect(jsonPath("$.status").value("REPORTED"));
+
+        assign(id);
+        patchJson(analista, "/api/incidents/" + id + "/status", "{\"status\":\"TRIAGED\"}")
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Flujo completo con reapertura: REPORTED → TRIAGED → IN_INVESTIGATION → CONTAINED → CLOSED → IN_INVESTIGATION")
+    void fullFlowWithReopen() throws Exception {
+        long id = createIncident(empleado1);
+        assign(id);
+        for (String target : new String[] {"TRIAGED", "IN_INVESTIGATION", "CONTAINED", "CLOSED", "IN_INVESTIGATION"}) {
+            patchJson(analista, "/api/incidents/" + id + "/status", "{\"status\":\"" + target + "\"}")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value(target));
+        }
+        getAs(analista, "/api/incidents/" + id).andExpect(jsonPath("$.history.length()").value(6));
+    }
+
+    @Test
     @DisplayName("Transición válida: 200, historial y evento INCIDENT_STATUS_CHANGE con ORIGEN->DESTINO")
     void validTransitionIsTraced() throws Exception {
         long id = createIncident(empleado1);
+        assign(id);
         MvcResult res = patchJson(analista, "/api/incidents/" + id + "/status", "{\"status\":\"TRIAGED\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("TRIAGED"))
@@ -193,6 +247,7 @@ class IncidentApiTest extends IntegrationTest {
     @DisplayName("Transición inválida REPORTED→CLOSED: 409 y evento FAILURE")
     void invalidTransitionIsRejected() throws Exception {
         long id = createIncident(empleado1);
+        assign(id);
         MvcResult res = patchJson(analista, "/api/incidents/" + id + "/status", "{\"status\":\"CLOSED\"}")
                 .andExpect(status().isConflict())
                 .andReturn();
@@ -206,7 +261,7 @@ class IncidentApiTest extends IntegrationTest {
     // ---------- Comentarios (R03) ----------
 
     @Test
-    @DisplayName("Comentarios: propietario y analista sí (201); otro empleado no (404); texto guardado tal cual")
+    @DisplayName("Comentarios: propietario y analista sí (201); otro empleado no (403); texto guardado tal cual")
     void comments() throws Exception {
         long id = createIncident(empleado1);
         String payload = "<img src=x onerror=alert(1)>";
@@ -218,7 +273,7 @@ class IncidentApiTest extends IntegrationTest {
         postJson(analista, "/api/incidents/" + id + "/comments", "{\"body\":\"Revisando\"}")
                 .andExpect(status().isCreated());
         postJson(empleado2, "/api/incidents/" + id + "/comments", "{\"body\":\"hola\"}")
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
         postJson(empleado1, "/api/incidents/" + id + "/comments", "{\"body\":\"\"}")
                 .andExpect(status().isBadRequest());
 

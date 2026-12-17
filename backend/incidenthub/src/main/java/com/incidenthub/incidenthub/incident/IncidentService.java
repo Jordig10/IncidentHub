@@ -28,7 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Lógica de negocio de incidentes. Además del rol (comprobado en el controlador), aquí se comprueba
- * el permiso sobre CADA incidente: un empleado solo accede a los que ha reportado él (E2).
+ * el permiso sobre CADA incidente con IncidentPolicy: un empleado solo accede a los que ha reportado
+ * él (E2) y solo el analista asignado cambia su estado.
  */
 @Service
 public class IncidentService {
@@ -96,6 +97,7 @@ public class IncidentService {
     @Transactional
     public IncidentDetail changeStatus(CurrentUser analyst, Long id, IncidentStatus target) {
         Incident incident = findVisible(analyst, id);
+        IncidentPolicy.checkCanChangeStatus(analyst, incident);
         IncidentStatus from = incident.getStatus();
         String transition = from + "->" + target;
 
@@ -120,12 +122,14 @@ public class IncidentService {
     }
 
     /**
-     * Devuelve el incidente solo si el usuario puede verlo. Si no puede, responde igual que si no
-     * existiera (404) para no revelar qué ids existen.
+     * Devuelve el incidente si el usuario puede verlo: 404 si no existe y 403 (registrado como
+     * ACCESS_DENIED) si es de otro empleado.
      */
     private Incident findVisible(CurrentUser user, Long id) {
-        return (user.is(Role.EMPLOYEE) ? incidents.findByIdAndReporterId(id, user.id()) : incidents.findById(id))
+        Incident incident = incidents.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, NOT_FOUND));
+        IncidentPolicy.checkCanView(user, incident);
+        return incident;
     }
 
     private IncidentDetail detail(Incident i) {
