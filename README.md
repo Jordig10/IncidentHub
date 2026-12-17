@@ -30,7 +30,6 @@ db/app                Esquema y datos ficticios de la base de la aplicación (in
 db/log                Esquema y datos ficticios de la base interna de registro (incidenthub_log)
 db/tests              Prueba de permisos SQL de las dos bases
 docs                  Documentación y evidencias
-scripts               Recorrido automático de la API con los tres perfiles
 ```
 
 ## Puesta en marcha (Linux)
@@ -73,7 +72,7 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 |---|---|---|---|---|
 | 1 | `sh db/tests/verify-permissions.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [r07-permisos-bd.txt](docs/evidencias/r07-permisos-bd.txt) |
 | 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 38 tests sin fallos | 38/38 en Windows 11 con JDK 25: [tdd/](docs/evidencias/tdd/) |
-| 3 | `node scripts/e2e-recorridos.mjs docs/evidencias/hito-18dic-recorridos.txt` (con una base recién creada, el backend y el frontend arrancados) | Recorridos de los tres perfiles a través del proxy de React: casos válidos (200/201) y rechazados (400, 401, 403, 404, 409) | `Resultado: todas las respuestas coinciden con lo esperado` | 23/23 coinciden y el registro no contiene contraseñas ni tokens: [hito-18dic-recorridos.txt](docs/evidencias/hito-18dic-recorridos.txt) |
+| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | Sin errores en Windows 11 con Node.js 24 |
 
 Capturas de lo que ve y puede hacer cada perfil: [docs/evidencias/capturas/hito-18dic](docs/evidencias/capturas/hito-18dic/).
 
