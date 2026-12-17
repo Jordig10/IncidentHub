@@ -39,7 +39,7 @@ export default function App() {
         <>
           <Profile user={user} />
           <IncidentsView user={user} />
-          {user.role === 'ADMIN' && <AdminPanel />}
+          {user.role === 'ADMIN' && <AdminPanel currentUserId={user.id} />}
         </>
       )}
     </main>
