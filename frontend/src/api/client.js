@@ -4,9 +4,18 @@
 
 let accessToken = null
 
+// Mensaje comprensible para cada código de error; si la API da un motivo concreto, se usa ese.
+const STATUS_MESSAGE = {
+  400: 'Revisa los datos del formulario.',
+  401: 'Tu sesión no es válida o ha caducado. Vuelve a iniciar sesión.',
+  403: 'Tu perfil no tiene permiso para esta acción.',
+  404: 'No se ha encontrado lo que buscas.',
+  409: 'La operación no es posible en el estado actual.',
+}
+
 export class ApiError extends Error {
   constructor(status, body) {
-    super(body?.message ?? `Error ${status}`)
+    super(status === 403 || !body?.message ? (STATUS_MESSAGE[status] ?? `Error ${status}`) : body.message)
     this.status = status
     this.fieldErrors = body?.fieldErrors ?? null
     this.requestId = body?.requestId ?? null
@@ -56,4 +65,7 @@ export const changeStatus = (id, status) =>
 export const addComment = (id, body) =>
   request(`/incidents/${encodeURIComponent(id)}/comments`, { method: 'POST', body: { body } })
 export const getUsers = () => request('/admin/users')
+export const createUser = (data) => request('/admin/users', { method: 'POST', body: data })
+export const changeRole = (id, role) =>
+  request(`/admin/users/${encodeURIComponent(id)}/role`, { method: 'PATCH', body: { role } })
 export const getAuditLog = () => request('/admin/audit')
