@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -48,7 +47,7 @@ class AdminUserManagementTest extends IntegrationTest {
 
         login(username, NEW_PASSWORD);
 
-        Map<String, Object> event = eventOf(res);
+        Map<String, Object> event = auditEventFor(res);
         assertThat(event.get("action")).isEqualTo("USER_CREATE");
         assertThat(event.get("outcome")).isEqualTo("SUCCESS");
         assertThat((String) event.get("detail")).doesNotContain(NEW_PASSWORD);
@@ -103,7 +102,7 @@ class AdminUserManagementTest extends IntegrationTest {
                 .andExpect(jsonPath("$.role").value("ANALYST"))
                 .andReturn();
 
-        Map<String, Object> event = eventOf(res);
+        Map<String, Object> event = auditEventFor(res);
         assertThat(event.get("action")).isEqualTo("USER_ROLE_CHANGE");
         assertThat(event.get("resource_id")).isEqualTo(id.toString());
         assertThat((String) event.get("detail")).isEqualTo("EMPLOYEE->ANALYST");
@@ -138,17 +137,11 @@ class AdminUserManagementTest extends IntegrationTest {
     // --- utilidades ---
 
     private ResultActions createUser(String token, String username, String password, String role) throws Exception {
-        return mvc.perform(post("/api/admin/users")
-                .header(HttpHeaders.AUTHORIZATION, bearer(token))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(userJson(username, password, role)));
+        return postAs(token, "/api/admin/users", userJson(username, password, role));
     }
 
     private ResultActions changeRole(String token, Long id, String role) throws Exception {
-        return mvc.perform(patch("/api/admin/users/{id}/role", id)
-                .header(HttpHeaders.AUTHORIZATION, bearer(token))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"role\":\"%s\"}".formatted(role)));
+        return patchAs(token, "/api/admin/users/" + id + "/role", "{\"role\":\"%s\"}".formatted(role));
     }
 
     private static String userJson(String username, String password, String role) {
@@ -164,12 +157,4 @@ class AdminUserManagementTest extends IntegrationTest {
         return ((Number) JsonPath.read(res.getResponse().getContentAsString(), "$.id")).longValue();
     }
 
-    /** Evento del registro interno asociado a la petición (por su X-Request-Id). */
-    private Map<String, Object> eventOf(MvcResult res) {
-        UUID requestId = UUID.fromString(res.getResponse().getHeader("X-Request-Id"));
-        return auditDb()
-                .sql("SELECT * FROM audit_event WHERE request_id = :id")
-                .param("id", requestId)
-                .query().singleRow();
-    }
 }
