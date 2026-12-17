@@ -32,5 +32,7 @@ $PSQL --dbname incidenthub_app -f "$DIR/app/02-seed.sql"
 
 echo "[init] Esquema de la base interna (auditoría)"
 $PSQL --dbname incidenthub_audit -f "$DIR/log/01-schema.sql"
+echo "[init] Datos ficticios de la base interna"
+$PSQL --dbname incidenthub_audit -f "$DIR/log/02-seed.sql"
 
 echo "[init] Listo"
