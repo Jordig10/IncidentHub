@@ -3,6 +3,7 @@ import * as api from './api/client.js'
 import LoginForm from './components/LoginForm.jsx'
 import Profile from './components/Profile.jsx'
 import AdminPanel from './components/AdminPanel.jsx'
+import IncidentsView from './components/IncidentsView.jsx'
 import './App.css'
 
 /** Controlador de la SPA: gestiona la sesión y decide qué vista mostrar. */
@@ -37,7 +38,7 @@ export default function App() {
       {user && (
         <>
           <Profile user={user} />
-          {/* Las vistas de incidentes de cada perfil se añaden en feature/incidentes-frontend */}
+          <IncidentsView user={user} />
           {user.role === 'ADMIN' && <AdminPanel />}
         </>
       )}

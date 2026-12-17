@@ -1,0 +1,27 @@
+# Evidencia hito 18 dic: recorridos de los 3 perfiles por React (proxy Vite) -> API -> PostgreSQL. Fecha: 2026-12-16T21:31:56+01:00
+# Backend: rama feature/incidentes (7b095f6) · Frontend: rama feature/incidentes-frontend · Bases recién inicializadas con docker compose
+
+## Empleado (empleado1): reporta un incidente
+{"id":3,"title":"Phishing en factura","description":"Adjunto sospechoso","affectedAsset":"Correo","severity":"HIGH","status":"REPORTED","reporterUsername":"empleado1","assigneeUsername":null,"createdA
+empleado1 lista sus incidentes:       2 "reporterUsername":"empleado1"
+empleado2 intenta leer el incidente 3 de empleado1 (IDOR) -> HTTP 404
+empleado1 intenta cambiar el estado -> HTTP 403
+
+## Analista (analista1): se lo asigna y lo gestiona
+analista1 lista todos:       2 "reporterUsername":"empleado1"       1 "reporterUsername":"empleado2"
+asignar -> HTTP 200
+REPORTED->CLOSED (salto inválido) -> HTTP 409
+REPORTED->TRIAGED -> HTTP 200
+TRIAGED->IN_INVESTIGATION -> HTTP 200
+comentario -> HTTP 201
+empleado1 ve el estado actualizado: "status":"IN_INVESTIGATION"
+
+## Administrador (admin1): consulta el registro interno
+admin intenta cambiar el estado -> HTTP 403
+  ACCESS_DENIED DENIED actor=4 recurso=null detalle="PATCH /api/incidents/3/status"
+  INCIDENT_STATUS_CHANGE SUCCESS actor=3 recurso="3" detalle="TRIAGED->IN_INVESTIGATION"
+  INCIDENT_STATUS_CHANGE SUCCESS actor=3 recurso="3" detalle="REPORTED->TRIAGED"
+  INCIDENT_STATUS_CHANGE FAILURE actor=3 recurso="3" detalle="REPORTED->CLOSED"
+  INCIDENT_ASSIGN SUCCESS actor=3 recurso="3" detalle=null
+  ACCESS_DENIED DENIED actor=1 recurso=null detalle="PATCH /api/incidents/3/status"
+  INCIDENT_CREATE SUCCESS actor=1 recurso="3" detalle=null
