@@ -26,6 +26,8 @@ Contraseñas (ni en claro ni con hash), tokens JWT, cabeceras `Authorization`, c
 |---|---|---|---|
 | `LOGIN` | Inicio de sesión | `SUCCESS` / `FAILURE` | `USER` (si el usuario existe) |
 | `LOGOUT` | Cierre de sesión | `SUCCESS` | `USER` |
+| `USER_CREATE` | El administrador crea una cuenta | `SUCCESS` | `USER`, `detail` = `role=ROL` |
+| `USER_ROLE_CHANGE` | El administrador cambia el rol de una cuenta | `SUCCESS` | `USER`, `detail` = `ROL_ANTERIOR->ROL_NUEVO` |
 | `ACCESS_DENIED` | Una petición autenticada pide algo que su rol no permite (403) | `DENIED` | ruta en `detail` |
 | `INCIDENT_CREATE` | Alta de incidente | `SUCCESS` | `INCIDENT` |
 | `INCIDENT_ASSIGN` | Un analista se asigna un incidente | `SUCCESS` | `INCIDENT` |
