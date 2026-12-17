@@ -5,10 +5,10 @@ Un **Empleado** reporta incidentes, un **Analista** los gestiona y un **Administ
 
 ## Equipo
 
-| Integrante | GitHub | Responsabilidad principal (ver [docs/planificacion.md](docs/planificacion.md)) |
+| Integrante | GitHub | Responsabilidad principal |
 |---|---|---|
-| Jordi Gómez Tomé | Jordig10 | Bases de datos, autenticación y perfiles, pantalla de login, TDD ciclo 1 |
-| Sergi Pons Llufriu | _(usuario)_ | Incidentes y estados, vistas de incidentes, DFD actualizado, trazabilidad |
+| Jordi Gómez Tomé | Jordig10 | Bases de datos, autenticación, gestión de usuarios (TDD), pantalla de login, documentación |
+| Sergi Pons Llufriu | sergi-pons44 | Incidentes y estados, permisos sobre el incidente (TDD), vistas por perfil, DFD |
 
 ## Versiones
 
@@ -27,9 +27,10 @@ Un **Empleado** reporta incidentes, un **Analista** los gestiona y un **Administ
 backend/incidenthub   API REST Spring Boot (controladores, servicios, repositorios)
 frontend              SPA React (src/api = modelo, src/components = vistas, App = controlador)
 db/app                Esquema y datos ficticios de la base de la aplicación (incidenthub_app)
-db/log                Esquema de la base interna de registro (incidenthub_audit)
+db/log                Esquema y datos ficticios de la base interna de registro (incidenthub_log)
 db/tests              Prueba de permisos SQL de las dos bases
 docs                  Documentación y evidencias
+scripts               Recorrido automático de la API con los tres perfiles
 ```
 
 ## Puesta en marcha (Linux)
@@ -41,7 +42,7 @@ Requisitos: Docker con Compose, JDK 25 y Node.js 24.
 cp .env.example .env
 sed -i "s|^POSTGRES_SUPERUSER_PASSWORD=.*|POSTGRES_SUPERUSER_PASSWORD=$(openssl rand -hex 16)|; \
         s|^APP_DB_PASSWORD=.*|APP_DB_PASSWORD=$(openssl rand -hex 16)|; \
-        s|^AUDIT_DB_PASSWORD=.*|AUDIT_DB_PASSWORD=$(openssl rand -hex 16)|; \
+        s|^LOG_DB_PASSWORD=.*|LOG_DB_PASSWORD=$(openssl rand -hex 16)|; \
         s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|" .env
 
 # 2. Crear las dos bases, sus usuarios SQL y cargar los datos ficticios
@@ -57,30 +58,42 @@ cd frontend && npm ci && npm run dev
 
 Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`.
 
-## Cuentas de demostración (ficticias)
+## Cuentas de ejemplo (ficticias)
 
-| Usuario | Contraseña | Perfil | Acción propia |
+| Usuario | Contraseña | Perfil | Qué puede hacer |
 |---|---|---|---|
-| `empleado1` | `Empleado1!` | Empleado | Reportar incidentes y ver los suyos |
-| `empleado2` | `Empleado2!` | Empleado | (segundo empleado para probar el acceso a incidentes ajenos) |
-| `analista1` | `Analista1!` | Analista | Cambiar el estado de los incidentes |
-| `admin1` | `Admin1!` | Administrador | Ver usuarios y el registro interno |
+| `empleado1` | `Empleado1!` | Empleado | Reportar incidentes, ver y comentar solo los suyos |
+| `analista1` | `Analista1!` | Analista | Ver todos los incidentes, asignárselos, cambiar su estado y comentar |
+| `admin1` | `Admin1!` | Administrador | Crear usuarios, cambiar su rol y consultar el registro interno |
+| `empleado2` | `Empleado2!` | Empleado | Segunda cuenta para probar que un empleado no accede a incidentes ajenos |
 
 ## Pruebas
 
-| Orden | Qué prueba | Esperado |
-|---|---|---|
-| `sh db/tests/verify-permissions.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 OK, `Fallos: 0` |
-| `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol, registro interno (PostgreSQL real con Testcontainers; necesita Docker) | `BUILD SUCCESS` |
-| `cd frontend && npm run lint && npm run build` | El frontend compila | sin errores |
+| # | Orden | Qué prueba | Resultado esperado | Resultado obtenido (17 dic 2026) |
+|---|---|---|---|---|
+| 1 | `sh db/tests/verify-permissions.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [r07-permisos-bd.txt](docs/evidencias/r07-permisos-bd.txt) |
+| 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 38 tests sin fallos | 38/38 en Windows 11 con JDK 25: [tdd/](docs/evidencias/tdd/) |
+| 3 | `node scripts/e2e-recorridos.mjs docs/evidencias/hito-18dic-recorridos.txt` (con una base recién creada, el backend y el frontend arrancados) | Recorridos de los tres perfiles a través del proxy de React: casos válidos (200/201) y rechazados (400, 401, 403, 404, 409) | `Resultado: todas las respuestas coinciden con lo esperado` | 23/23 coinciden y el registro no contiene contraseñas ni tokens: [hito-18dic-recorridos.txt](docs/evidencias/hito-18dic-recorridos.txt) |
 
-Resultados obtenidos, con fecha y commit: [docs/pruebas.md](docs/pruebas.md).
+Capturas de lo que ve y puede hacer cada perfil: [docs/evidencias/capturas/hito-18dic](docs/evidencias/capturas/hito-18dic/).
+
+Ciclos TDD (cada paso es un commit distinto):
+
+| Ciclo | Red | Green | Refactor |
+|---|---|---|---|
+| Solo ADMIN accede a `/api/admin/*` (E8) | [27e7245](https://github.com/Jordig10/IncidentHub/commit/27e7245) | [53c6ea9](https://github.com/Jordig10/IncidentHub/commit/53c6ea9) | [b91a94a](https://github.com/Jordig10/IncidentHub/commit/b91a94a) |
+| Alta de usuarios y cambio de rol (R01) | [d62d89f](https://github.com/Jordig10/IncidentHub/commit/d62d89f) | [1182381](https://github.com/Jordig10/IncidentHub/commit/1182381) | [64dc692](https://github.com/Jordig10/IncidentHub/commit/64dc692) |
+| Permisos sobre el incidente (E2) | rama `feature/incidentes-permisos` | | |
 
 ## Documentación
 
-- [Planificación, issues y criterios de aceptación](docs/planificacion.md)
-- [Trazabilidad AA1.1 → amenazas → controles → pruebas](docs/trazabilidad.md)
+- [Decisiones y prompts de cada hito](docs/decisions.md)
 - [Contrato de la API](docs/api.md)
-- [Formato del registro interno](docs/formato-logs.md)
-- [Uso de IA agéntica](docs/ia/uso-ia.md)
-- `docs/decisions.md`: lo redacta el equipo **sin IA**, como pide el enunciado.
+- [Modelo de las dos bases](docs/modelo-bd.md) y [formato del registro interno](docs/formato-logs.md)
+- [Trazabilidad con la AA1.1, estado de los hitos y riesgos](docs/trazabilidad.md)
+- [DFD editable](docs/dfd/Grup2_IncidentHub_DFD.drawio)
+- Enunciado y diseño de partida: [docs/referencia](docs/referencia/)
+
+## Uso de IA agéntica
+
+El desarrollo se hace con Claude Code dentro de Visual Studio Code. Cada hito empieza con un prompt estructurado (CONTEXTO, REQUERIMIENTOS, LIMITACIONES, ENTREGABLES), recogido en [docs/decisions.md](docs/decisions.md) junto con las decisiones del equipo. La IA trabaja en ramas `feature/*`, escribe primero las pruebas (TDD) y deja evidencias de cada ejecución. El equipo revisa cada cambio, decide los puntos abiertos y hace la revisión cruzada de las PR antes de integrarlas en `develop`.
