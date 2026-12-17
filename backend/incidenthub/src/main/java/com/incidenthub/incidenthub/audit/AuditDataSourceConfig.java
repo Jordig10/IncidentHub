@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Segunda conexión, a la base interna (incidenthub_audit) con su propio usuario SQL.
+ * Segunda conexión, a la base interna (incidenthub_log) con su propio usuario SQL.
  * defaultCandidate = false: no sustituye a la DataSource principal de la aplicación,
  * así JPA sigue usando solo incidenthub_app.
  */

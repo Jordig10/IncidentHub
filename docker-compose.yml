@@ -1,7 +1,7 @@
 # IncidentHub - infraestructura local (R07)
 # Un único servidor PostgreSQL con DOS bases de datos separadas:
 #   - incidenthub_app   -> datos de la aplicación (usuario ih_app)
-#   - incidenthub_audit -> registro interno / trazabilidad (usuario ih_audit)
+#   - incidenthub_log -> registro interno / trazabilidad (usuario ih_log)
 # Cada usuario SQL solo puede conectarse a su base (ver db/00-init.sh).
 # Las credenciales se leen de .env (no versionado). Copia .env.example a .env.
 
@@ -14,7 +14,7 @@ services:
       POSTGRES_USER: ${POSTGRES_SUPERUSER:?define POSTGRES_SUPERUSER en .env}
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?define POSTGRES_SUPERUSER_PASSWORD en .env}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?define APP_DB_PASSWORD en .env}
-      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:?define AUDIT_DB_PASSWORD en .env}
+      LOG_DB_PASSWORD: ${LOG_DB_PASSWORD:?define LOG_DB_PASSWORD en .env}
     ports:
       # Solo escucha en localhost: no se expone a la red.
       - "127.0.0.1:5432:5432"

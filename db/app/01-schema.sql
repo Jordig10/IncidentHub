@@ -31,7 +31,7 @@ CREATE TABLE incidents (
 CREATE INDEX idx_incidents_reporter ON incidents(reporter_id);
 CREATE INDEX idx_incidents_status   ON incidents(status);
 
--- Historial funcional visible en la app (la traza de seguridad va a incidenthub_audit).
+-- Historial funcional visible en la app (la traza de seguridad va a incidenthub_log).
 CREATE TABLE incident_status_history (
     id          BIGSERIAL   PRIMARY KEY,
     incident_id BIGINT      NOT NULL REFERENCES incidents(id),

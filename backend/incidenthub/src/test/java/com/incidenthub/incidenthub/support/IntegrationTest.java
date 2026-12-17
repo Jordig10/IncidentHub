@@ -41,7 +41,7 @@ public abstract class IntegrationTest {
     /** Contenedor compartido por todas las clases de test (se arranca una sola vez). */
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.6-alpine")
             .withEnv("APP_DB_PASSWORD", APP_PW)
-            .withEnv("AUDIT_DB_PASSWORD", AUDIT_PW)
+            .withEnv("LOG_DB_PASSWORD", AUDIT_PW)
             .withCopyFileToContainer(
                     MountableFile.forHostPath(Path.of("../../db").toAbsolutePath().normalize(), 0755),
                     "/docker-entrypoint-initdb.d/");
@@ -55,7 +55,7 @@ public abstract class IntegrationTest {
         String base = "jdbc:postgresql://" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/";
         r.add("spring.datasource.url", () -> base + "incidenthub_app");
         r.add("spring.datasource.password", () -> APP_PW);
-        r.add("incidenthub.audit.datasource.url", () -> base + "incidenthub_audit");
+        r.add("incidenthub.audit.datasource.url", () -> base + "incidenthub_log");
         r.add("incidenthub.audit.datasource.password", () -> AUDIT_PW);
         byte[] secret = new byte[48];
         new SecureRandom().nextBytes(secret);
