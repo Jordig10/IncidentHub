@@ -1,11 +1,9 @@
 package com.incidenthub.incidenthub.auth;
 
-import com.incidenthub.incidenthub.common.ApiException;
 import com.incidenthub.incidenthub.security.CurrentUser;
-import com.incidenthub.incidenthub.user.UserRepository;
+import com.incidenthub.incidenthub.user.UserService;
 import com.incidenthub.incidenthub.user.UserSummary;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -21,9 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService auth;
-    private final UserRepository users;
+    private final UserService users;
 
-    public AuthController(AuthService auth, UserRepository users) {
+    public AuthController(AuthService auth, UserService users) {
         this.auth = auth;
         this.users = users;
     }
@@ -42,9 +40,6 @@ public class AuthController {
     /** Perfil del usuario autenticado, leído de la base de la aplicación. */
     @GetMapping("/me")
     public UserSummary me(@AuthenticationPrincipal Jwt jwt) {
-        CurrentUser current = CurrentUser.from(jwt);
-        return users.findById(current.id())
-                .map(UserSummary::from)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Usuario no válido"));
+        return users.profile(CurrentUser.from(jwt).id());
     }
 }

@@ -2,7 +2,7 @@ package com.incidenthub.incidenthub.admin;
 
 import com.incidenthub.incidenthub.audit.AuditEventView;
 import com.incidenthub.incidenthub.audit.AuditService;
-import com.incidenthub.incidenthub.user.UserRepository;
+import com.incidenthub.incidenthub.user.UserService;
 import com.incidenthub.incidenthub.user.UserSummary;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,17 +21,17 @@ public class AdminController {
 
     private static final int AUDIT_PAGE_SIZE = 100;
 
-    private final UserRepository users;
+    private final UserService users;
     private final AuditService audit;
 
-    public AdminController(UserRepository users, AuditService audit) {
+    public AdminController(UserService users, AuditService audit) {
         this.users = users;
         this.audit = audit;
     }
 
     @GetMapping("/users")
     public List<UserSummary> users() {
-        return users.findAll().stream().map(UserSummary::from).toList();
+        return users.listAll();
     }
 
     @GetMapping("/audit")
