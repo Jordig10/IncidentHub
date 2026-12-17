@@ -1,9 +1,9 @@
--- Base interna del servidor: incidenthub_audit
+-- Base interna del servidor: incidenthub_log
 -- Registro de trazabilidad. Formato documentado en docs/formato-logs.md.
 -- Prohibido guardar contraseñas, tokens o cuerpos de petición.
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO ih_audit;
+GRANT USAGE ON SCHEMA public TO ih_log;
 
 CREATE TABLE audit_event (
     id            BIGSERIAL    PRIMARY KEY,
@@ -21,5 +21,5 @@ CREATE INDEX idx_audit_occurred ON audit_event(occurred_at);
 CREATE INDEX idx_audit_actor    ON audit_event(actor_id);
 
 -- Solo inserción y lectura: el registro no se puede modificar ni borrar desde la API (E5).
-GRANT SELECT, INSERT ON audit_event TO ih_audit;
-GRANT USAGE ON SEQUENCE audit_event_id_seq TO ih_audit;
+GRANT SELECT, INSERT ON audit_event TO ih_log;
+GRANT USAGE ON SEQUENCE audit_event_id_seq TO ih_log;

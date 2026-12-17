@@ -13,7 +13,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * Escribe y lee la base interna (incidenthub_audit).
+ * Escribe y lee la base interna (incidenthub_log).
  * Consultas siempre parametrizadas. No recibe nunca contraseñas, tokens ni cuerpos de petición:
  * el campo detail solo admite textos generados por el servidor.
  */
