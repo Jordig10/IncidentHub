@@ -1,7 +1,6 @@
 package com.incidenthub.incidenthub.incident;
 
 import java.util.List;
-import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -17,6 +16,4 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     List<Incident> findByReporterIdOrderByIdDesc(Long reporterId);
 
     List<Incident> findByReporterIdAndStatusOrderByIdDesc(Long reporterId, IncidentStatus status);
-
-    Optional<Incident> findByIdAndReporterId(Long id, Long reporterId);
 }
