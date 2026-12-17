@@ -5,7 +5,7 @@ import { NEXT_STATUS, SEVERITY_LABEL, STATUS_LABEL, formatDate } from './labels.
 /**
  * Detalle de un incidente: datos, historial y comentarios.
  * El analista puede asignárselo y cambiar el estado (CU2). Los botones dependen del perfil,
- * pero quien decide es la API: si alguien fuerza la petición, recibe 403/404/409.
+ * pero quien decide es la API: si alguien fuerza la petición, recibe 403, 404 o 409.
  */
 export default function IncidentDetail({ id, user, onBack, onChanged }) {
   const [incident, setIncident] = useState(null)
@@ -35,6 +35,7 @@ export default function IncidentDetail({ id, user, onBack, onChanged }) {
   if (!incident) return <section className="card">{error ? <p className="error">{error}</p> : <p>Cargando…</p>}</section>
 
   const isAnalyst = user.role === 'ANALYST'
+  const assignedToMe = incident.assigneeUsername === user.username
   const canComment = user.role === 'EMPLOYEE' || isAnalyst
 
   return (
@@ -54,10 +55,11 @@ export default function IncidentDetail({ id, user, onBack, onChanged }) {
 
       {isAnalyst && (
         <div className="actions">
-          {incident.assigneeUsername !== user.username && (
+          {!assignedToMe && (
             <button onClick={() => run(() => api.assignToMe(id))}>Asignármelo</button>
           )}
-          {NEXT_STATUS[incident.status].map((s) => (
+          {/* Solo el analista asignado cambia el estado (la API responde 403 a cualquier otro). */}
+          {assignedToMe && NEXT_STATUS[incident.status].map((s) => (
             <button key={s} onClick={() => run(() => api.changeStatus(id, s))}>Pasar a «{STATUS_LABEL[s]}»</button>
           ))}
         </div>
