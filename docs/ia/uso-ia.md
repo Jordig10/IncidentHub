@@ -50,3 +50,18 @@ Para cada una, el equipo debe indicar en `decisions.md` si se **acepta**, se **m
 | Carpeta `database/` | Corregida a `db/` | El equipo ya había creado `db/app` y `db/log` |
 | La IA redacta `decisions.md` con la estructura Contexto / Requerimientos / Limitaciones / Entregables | Descartada por la propia IA | El enunciado prohíbe usar IA en ese fichero; además pide contexto, alternativas, criterio, verificación y límite |
 | Rama de frontend construida encima de `feature/auth-perfiles` | Descartada por el equipo | Se mantiene la rama saliendo de `develop`, como pide GitFlow |
+
+## Registro de sesiones
+
+| Fecha | Quién dirige | Qué se hizo | Commits |
+|---|---|---|---|
+| 16 dic | Jordi | Bases de datos, autenticación, TDD ciclo 1, pantalla de login, documentación | Autor: Jordig10 |
+| 16 dic | **Sergi** (pair programming por AnyDesk, en el equipo y con la cuenta de Claude de Jordi) | Incidentes con TDD (red → green) y vistas de incidentes. Sergi dio las instrucciones y aprobó cada commit; los commits y el push se hicieron con **su** identidad y **su** cuenta de GitHub (`sergi-pons44`), que se borraron del equipo al acabar | Autor: Sergi Pons Llufriu |
+| 17 dic | Jordi | Prompt estructurado del hito del 11 dic y comparación con lo hecho ([prompts/hito-11dic.md](prompts/hito-11dic.md)); correcciones derivadas; issues y PR | Autor: Jordig10 |
+
+## Cambio de metodología (17 dic)
+
+- **Prompts estructurados**: cada hito empieza con un prompt CONTEXTO / REQUERIMIENTOS / LIMITACIONES / ENTREGABLES, el formato que recomendó el profesor. Se guardan en `docs/ia/prompts/`. El del 11 dic se escribió después del trabajo y se usó para revisarlo.
+- **Autoría de los commits**: el equipo decidió no incluir líneas `Co-Authored-By` de la IA en los commits. Se quitaron de las ramas `feature/*` reescribiendo el historial antes de abrir las PR (autor y fecha originales conservados). El uso de la IA queda explicado en este documento en lugar de en cada commit.
+- **Commits y push**: el prompt del 11 dic pide que la IA proponga los mensajes y que el equipo haga los commits. En las sesiones del 16 y 17 dic la IA los hizo con autorización explícita en el chat; en los siguientes hitos se seguirá la regla que diga el prompt de cada uno.
+- **Historial completo**: el fichero de la sesión de Claude Code (`.jsonl`) y las capturas se guardan en `docs/ia/sesiones/`.

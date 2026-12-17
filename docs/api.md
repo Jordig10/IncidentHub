@@ -46,6 +46,6 @@ Entrada: `{ "username": "1-50 car.", "password": "1-128 car." }`
 - **200**: los últimos 100 eventos: `[{ "id", "occurredAt", "action", "outcome", "requestId", "actorId", "resourceType", "resourceId", "detail" }]`
 - **403**: para EMPLOYEE o ANALYST.
 
-## Incidentes (R02, R03): pendiente, issue 4
+## Incidentes (R02, R03): issue #1
 
-Ver la especificación en [planificacion.md](planificacion.md#especificacion-de-la-issue-4-incidentes).
+Ver la especificación en [planificacion.md](planificacion.md#especificacion-de-la-issue-1-incidentes).
