@@ -83,6 +83,7 @@ Ciclos TDD (cada paso es un commit distinto):
 | Solo ADMIN accede a `/api/admin/*` (E8) | [27e7245](https://github.com/Jordig10/IncidentHub/commit/27e7245) | [53c6ea9](https://github.com/Jordig10/IncidentHub/commit/53c6ea9) | [b91a94a](https://github.com/Jordig10/IncidentHub/commit/b91a94a) |
 | Alta de usuarios y cambio de rol (R01) | [d62d89f](https://github.com/Jordig10/IncidentHub/commit/d62d89f) | [1182381](https://github.com/Jordig10/IncidentHub/commit/1182381) | [64dc692](https://github.com/Jordig10/IncidentHub/commit/64dc692) |
 | Permisos sobre el incidente (E2) | [f9e2a36](https://github.com/Jordig10/IncidentHub/commit/f9e2a36) | [09ce260](https://github.com/Jordig10/IncidentHub/commit/09ce260) | [4e4c9b3](https://github.com/Jordig10/IncidentHub/commit/4e4c9b3) |
+| Archivos de un incidente (R04) | [f3b288a](https://github.com/Jordig10/IncidentHub/commit/f3b288a) | [f7102e4](https://github.com/Jordig10/IncidentHub/commit/f7102e4) | No hizo falta |
 
 ## Documentación
 
