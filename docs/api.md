@@ -20,6 +20,8 @@ Nunca incluye trazas, SQL, contraseñas ni tokens. `fieldErrors` solo aparece en
 | 403 | Autenticado pero sin permiso por rol o sobre el recurso. Queda registrado `ACCESS_DENIED` |
 | 404 | El recurso no existe |
 | 409 | Transición de estado no permitida, usuario repetido o cambio del propio rol |
+| 413 | El archivo supera los 5 MB |
+| 415 | El archivo no es PNG, JPEG ni PDF |
 | 500 | Error interno. El detalle solo va al log del servidor, enlazado por `requestId` |
 
 ## Permisos por operación
@@ -34,6 +36,7 @@ Nunca incluye trazas, SQL, contraseñas ni tokens. `fieldErrors` solo aparece en
 | `POST /incidents/{id}/assign` | 403 | sí | 403 | 401 |
 | `PATCH /incidents/{id}/status` | 403 | solo si lo tiene asignado (si no, 403) | 403 | 401 |
 | `POST /incidents/{id}/comments` | solo si es suyo (si no, 403) | sí | 403 | 401 |
+| `POST /incidents/{id}/evidences`, `GET /incidents/{id}/evidences/{evidenceId}` | solo si el incidente es suyo (si no, 403) | sí | 403 | 401 |
 | `GET /admin/users`, `GET /admin/audit` | 403 | 403 | sí | 401 |
 | `POST /admin/users`, `PATCH /admin/users/{id}/role` | 403 | 403 | sí | 401 |
 
@@ -66,7 +69,7 @@ El reportante es siempre el usuario del token y el estado inicial es `REPORTED`;
 - **400**: `status` desconocido.
 
 ### `GET /api/incidents/{id}`
-- **200**: el incidente con `description`, `affectedAsset`, `history` (cambios de estado) y `comments`.
+- **200**: el incidente con `description`, `affectedAsset`, `history` (cambios de estado), `comments` y `evidences` (sus archivos, con los mismos campos que devuelve la subida).
 - **403**: un empleado pide un incidente de otro. **404**: no existe.
 
 ### `POST /api/incidents/{id}/assign`
@@ -87,6 +90,20 @@ CLOSED → IN_INVESTIGATION   (reapertura)
 ### `POST /api/incidents/{id}/comments`
 Entrada: `{ "body": "1-2000" }`. El texto se guarda tal cual y React lo muestra como texto, nunca como HTML.
 - **201**: `{ "id", "authorUsername", "body", "createdAt" }`. **403**: un empleado comenta en un incidente de otro.
+
+## Archivos de un incidente (R04)
+
+### `POST /api/incidents/{id}/evidences`
+Entrada: formulario `multipart/form-data` con el archivo en el campo `file`. Se aceptan PNG, JPEG y PDF de hasta 5 MB. El tipo se decide por los primeros bytes del contenido, no por el nombre ni por el tipo que declara el cliente.
+- **201** + `Location: /api/incidents/{id}/evidences/{evidenceId}`: `{ "id": "uuid", "fileName", "contentType", "sizeBytes", "uploaderUsername", "uploadedAt" }`. Se registra `EVIDENCE_UPLOAD` / `SUCCESS`.
+- **400**: falta el archivo o está vacío. **413**: pesa más de 5 MB. **415**: tipo no permitido. Los tres se registran como `EVIDENCE_UPLOAD` / `FAILURE`.
+- **403**: el incidente es de otro empleado, o lo pide un administrador. El permiso se comprueba antes de leer el archivo. **404**: el incidente no existe.
+
+El nombre interno y la ruta en el servidor no aparecen en ninguna respuesta.
+
+### `GET /api/incidents/{id}/evidences/{evidenceId}`
+- **200**: el contenido del archivo, con `Content-Disposition: attachment` para que el navegador lo descargue y no lo abra. Si la extensión del nombre no coincide con el tipo real, se añade la correcta (`foto.exe` se descarga como `foto.exe.png`). Se registra `EVIDENCE_DOWNLOAD` / `SUCCESS`.
+- **403**: igual que en la subida. **404**: el archivo no existe o es de otro incidente. Se registra `EVIDENCE_DOWNLOAD` / `FAILURE`.
 
 ## Administración (solo ADMIN)
 

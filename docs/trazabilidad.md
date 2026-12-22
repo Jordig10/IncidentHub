@@ -9,7 +9,7 @@ Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base
 | R01 | Login y logout locales con usuario y contraseña, tres perfiles, y alta de usuarios y cambio de rol por el administrador | Hecho | #5, #12 |
 | R02 | Incidente vinculado al reportante y al analista asignado; estados con reapertura validados en el servidor | Hecho | #1 |
 | R03 | Consulta según el perfil y comentarios de texto | Hecho | #1, #2 |
-| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Pendiente (19–23 dic) | — |
+| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | API hecha el 22 dic; falta la web | #22 |
 | R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho (interfaz mínima) | #6, #2 |
 | R06 | API REST con contrato documentado en [api.md](api.md) | Hecho | #5, #1 |
 | R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([modelo-bd.md](modelo-bd.md)) | Hecho | #4, #11 |
@@ -36,7 +36,7 @@ R07 separa los datos. En el DFD1 se añade el almacén **D4 · Registro interno 
 |---|---|---|---|
 | 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
 | 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic; pendientes los merges a `develop` | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
-| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Pendiente | |
+| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | En curso: subida, descarga y registro hechos en la API; faltan la web y elegir el control criptográfico | [pruebas](evidencias/tdd/archivos-incidente-green.txt) |
 | 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Pendiente | |
 | 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
 
@@ -51,6 +51,7 @@ R07 separa los datos. En el DFD1 se añade el almacén **D4 · Registro interno 
 | Riesgo aceptado | Responder 403 a un incidente ajeno revela que ese id existe | Decisión del equipo en [decisions.md](decisions.md); los ids no dan más información y el acceso queda registrado |
 | Riesgo aceptado | La lista de tokens revocados vive en memoria y se pierde al reiniciar | Aceptable en local con una sola instancia; el token caduca en 15 min igualmente |
 | Riesgo aceptado | Si la base interna falla, la petición continúa y el error solo queda en el log del servidor | Prioriza la disponibilidad; revisar en la AA1.3 |
+| Riesgo pendiente | El tipo de archivo se decide por sus primeros bytes: no detecta un PDF malicioso y no hay antivirus | Los archivos siempre se descargan, nunca se abren en el navegador |
 | Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
 | Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
 | Riesgo pendiente | Las pruebas del backend aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes del 30 dic |
