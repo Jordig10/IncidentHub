@@ -13,6 +13,7 @@ import java.io.UncheckedIOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -70,6 +71,32 @@ public class EvidenceService {
                 "EVIDENCE", saved.getPublicId().toString(), null);
         String username = users.findById(user.id()).map(User::getUsername).orElse(null);
         return EvidenceView.of(saved, username);
+    }
+
+    /** Archivo listo para enviar al cliente. */
+    public record Download(String fileName, String contentType, byte[] content) {
+    }
+
+    public Download download(CurrentUser user, Long incidentId, UUID publicId) {
+        incidents.findVisible(user, incidentId);
+        Evidence evidence = evidences.findByPublicIdAndIncidentId(publicId, incidentId).orElseThrow(() -> {
+            recordDownload(user, publicId, AuditOutcome.FAILURE, "not_found");
+            return new ApiException(HttpStatus.NOT_FOUND, "Archivo no encontrado");
+        });
+        byte[] content;
+        try {
+            content = storage.read(evidence.getStoredName());
+        } catch (UncheckedIOException e) {
+            recordDownload(user, publicId, AuditOutcome.FAILURE, "storage_error");
+            throw e;
+        }
+        recordDownload(user, publicId, AuditOutcome.SUCCESS, null);
+        String name = FileType.fromContentType(evidence.getContentType()).withExtension(evidence.getOriginalName());
+        return new Download(name, evidence.getContentType(), content);
+    }
+
+    private void recordDownload(CurrentUser user, UUID publicId, AuditOutcome outcome, String reason) {
+        audit.record(AuditAction.EVIDENCE_DOWNLOAD, outcome, user.id(), "EVIDENCE", publicId.toString(), reason);
     }
 
     /** Guarda primero en disco y después en la base; si la base falla, borra el archivo del disco. */

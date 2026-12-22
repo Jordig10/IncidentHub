@@ -4,10 +4,16 @@ import com.incidenthub.incidenthub.incident.IncidentDtos.EvidenceView;
 import com.incidenthub.incidenthub.security.CurrentUser;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,6 +41,19 @@ public class EvidenceController {
         EvidenceView created = service.upload(CurrentUser.from(jwt), incidentId, () -> fileOf(request));
         return ResponseEntity.created(URI.create("/api/incidents/" + incidentId + "/evidences/" + created.id()))
                 .body(created);
+    }
+
+    /** Siempre como adjunto: el navegador lo descarga y nunca lo abre. */
+    @GetMapping("/{evidenceId}")
+    public ResponseEntity<byte[]> download(@AuthenticationPrincipal Jwt jwt, @PathVariable Long incidentId,
+                                           @PathVariable UUID evidenceId) {
+        EvidenceService.Download file = service.download(CurrentUser.from(jwt), incidentId, evidenceId);
+        ContentDisposition attachment = ContentDisposition.attachment()
+                .filename(file.fileName(), StandardCharsets.UTF_8).build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, attachment.toString())
+                .contentType(MediaType.parseMediaType(file.contentType()))
+                .body(file.content());
     }
 
     /** Archivo del formulario, o null si la petición no es multipart o no lo trae. */
