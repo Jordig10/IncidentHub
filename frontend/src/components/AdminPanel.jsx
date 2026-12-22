@@ -80,12 +80,13 @@ export default function AdminPanel({ currentUserId }) {
 
       <h2>Registro interno (últimos eventos)</h2>
       <table>
-        <thead><tr><th>Fecha</th><th>Acción</th><th>Resultado</th><th>Actor</th><th>Detalle</th><th>Petición</th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Acción</th><th>Resultado</th><th>Actor</th><th>Recurso</th><th>Detalle</th><th>Petición</th></tr></thead>
         <tbody>
           {events.map((e) => (
             <tr key={e.id}>
               <td>{new Date(e.occurredAt).toLocaleString()}</td>
               <td>{e.action}</td><td>{e.outcome}</td><td>{e.actorId ?? '-'}</td>
+              <td>{e.resourceType ? `${e.resourceType} ${e.resourceId?.slice(0, 8) ?? ''}` : '-'}</td>
               <td>{e.detail ?? ''}</td><td><code>{e.requestId.slice(0, 8)}</code></td>
             </tr>
           ))}
