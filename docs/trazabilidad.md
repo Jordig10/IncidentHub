@@ -36,7 +36,7 @@ R07 separa los datos. **Pendiente de dibujar en el `.drawio`** (issue #3). En el
 |---|---|---|---|
 | 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
 | 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
-| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Archivos y registro: hechos el 22 dic, con el recorrido completo de los tres perfiles. Pendiente: elegir el control criptográfico | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
+| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Hecho el 22 dic, con el recorrido completo de los tres perfiles. Control elegido: cifrar los archivos guardados con AES-256-GCM (Spring Security Crypto) | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
 | 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Pendiente | |
 | 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
 
