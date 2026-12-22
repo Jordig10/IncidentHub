@@ -125,7 +125,7 @@ public class IncidentService {
      * Devuelve el incidente si el usuario puede verlo: 404 si no existe y 403 (registrado como
      * ACCESS_DENIED) si es de otro empleado.
      */
-    private Incident findVisible(CurrentUser user, Long id) {
+    public Incident findVisible(CurrentUser user, Long id) {
         Incident incident = incidents.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, NOT_FOUND));
         IncidentPolicy.checkCanView(user, incident);
