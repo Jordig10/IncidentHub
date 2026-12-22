@@ -4,12 +4,12 @@
 
 Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base de la aplicación y la base interna de registro; el antiguo R08 (auditoría) pasa a formar parte de R07.
 
-| Req. | Qué cubre el MVP | Estado (17 dic) | Issue |
+| Req. | Qué cubre el MVP | Estado (22 dic) | Issue |
 |---|---|---|---|
 | R01 | Login y logout locales con usuario y contraseña, tres perfiles, y alta de usuarios y cambio de rol por el administrador | Hecho | #5, #12 |
 | R02 | Incidente vinculado al reportante y al analista asignado; estados con reapertura validados en el servidor | Hecho | #1 |
 | R03 | Consulta según el perfil y comentarios de texto | Hecho | #1, #2 |
-| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | API hecha el 22 dic; falta la web | #22 |
+| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Hecho: subir y descargar, en la API y en la web. Borrar archivos queda fuera de esta versión | #22, #24 |
 | R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho (interfaz mínima) | #6, #2 |
 | R06 | API REST con contrato documentado en [api.md](api.md) | Hecho | #5, #1 |
 | R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([modelo-bd.md](modelo-bd.md)) | Hecho | #4, #11 |
@@ -28,15 +28,15 @@ Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base
 
 ## Cambio en el DFD
 
-R07 separa los datos. En el DFD1 se añade el almacén **D4 · Registro interno (base `incidenthub_log`)**, al otro lado de TB2, con flujos de solo escritura desde P2 (logins), P3 (cambios de estado y de cuentas) y P4 (descargas), y un flujo de lectura hacia el administrador. El resto de diagramas no cambia. Fichero editable: [dfd/Grup2_IncidentHub_DFD.drawio](dfd/Grup2_IncidentHub_DFD.drawio) (issue #3).
+R07 separa los datos. **Pendiente de dibujar en el `.drawio`** (issue #3). En el DFD1 hay que añadir el almacén **D4 · Registro interno (base `incidenthub_log`)**, al otro lado de TB2, con flujos de solo escritura desde P2 (logins), P3 (cambios de estado y de cuentas) y P4 (subidas, descargas y rechazos), y un flujo de lectura hacia el administrador. En el DFD2, el mismo D4 recibe flujos de 2.1, 2.3, 2.4, 4.1, 4.3 y 4.4. Fichero editable: [dfd/Grup2_IncidentHub_DFD.drawio](dfd/Grup2_IncidentHub_DFD.drawio) (issue #3).
 
 ## Estado de los hitos
 
 | Fecha | Qué pide el enunciado | Estado | Evidencia |
 |---|---|---|---|
 | 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
-| 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic; pendientes los merges a `develop` | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
-| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | En curso: subida, descarga y registro hechos en la API; faltan la web y elegir el control criptográfico | [pruebas](evidencias/tdd/archivos-incidente-green.txt) |
+| 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
+| 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Archivos y registro: hechos el 22 dic, con el recorrido completo de los tres perfiles. Pendiente: elegir el control criptográfico | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
 | 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Pendiente | |
 | 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
 
@@ -52,6 +52,8 @@ R07 separa los datos. En el DFD1 se añade el almacén **D4 · Registro interno 
 | Riesgo aceptado | La lista de tokens revocados vive en memoria y se pierde al reiniciar | Aceptable en local con una sola instancia; el token caduca en 15 min igualmente |
 | Riesgo aceptado | Si la base interna falla, la petición continúa y el error solo queda en el log del servidor | Prioriza la disponibilidad; revisar en la AA1.3 |
 | Riesgo pendiente | El tipo de archivo se decide por sus primeros bytes: no detecta un PDF malicioso y no hay antivirus | Los archivos siempre se descargan, nunca se abren en el navegador |
+| Riesgo aceptado | No se pueden borrar archivos: uno subido por error se queda en el incidente | Fuera de esta versión |
+| Riesgo pendiente | No hay pruebas automáticas de la web en el repositorio | El recorrido se comprueba en el navegador y se guarda en capturas |
 | Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
 | Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
-| Riesgo pendiente | Las pruebas del backend aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes del 30 dic |
+| Riesgo pendiente | Las pruebas del backend pasan en un contenedor Linux, pero aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes del 30 dic |
