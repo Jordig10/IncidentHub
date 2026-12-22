@@ -8,7 +8,7 @@ import { NEXT_STATUS, SEVERITY_LABEL, STATUS_LABEL, formatDate } from './labels.
  * El analista puede asignárselo y cambiar el estado (CU2). Los botones dependen del perfil,
  * pero quien decide es la API: si alguien fuerza la petición, recibe 403, 404 o 409.
  */
-export default function IncidentDetail({ id, user, onBack, onChanged }) {
+export default function IncidentDetail({ id, user, warning, onBack, onChanged }) {
   const [incident, setIncident] = useState(null)
   const [comment, setComment] = useState('')
   const [error, setError] = useState(null)
@@ -43,6 +43,7 @@ export default function IncidentDetail({ id, user, onBack, onChanged }) {
   return (
     <section className="card">
       <button onClick={onBack}>← Volver</button>
+      {warning && <p className="error" role="alert">{warning}</p>}
       {/* Todo el texto que viene del usuario se pinta como texto: React lo escapa (E3). */}
       <h2>#{incident.id} · {incident.title}</h2>
       <dl>
