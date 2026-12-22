@@ -61,8 +61,8 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 
 | Usuario | Contraseña | Perfil | Qué puede hacer |
 |---|---|---|---|
-| `empleado1` | `Empleado1!` | Empleado | Reportar incidentes, ver y comentar solo los suyos |
-| `analista1` | `Analista1!` | Analista | Ver todos los incidentes, asignárselos, cambiar su estado y comentar |
+| `empleado1` | `Empleado1!` | Empleado | Reportar incidentes; ver, comentar y adjuntar o descargar archivos solo en los suyos |
+| `analista1` | `Analista1!` | Analista | Ver todos los incidentes, asignárselos, cambiar su estado, comentar y adjuntar o descargar archivos |
 | `admin1` | `Admin1!` | Administrador | Crear usuarios, cambiar su rol y consultar el registro interno |
 | `empleado2` | `Empleado2!` | Empleado | Segunda cuenta para probar que un empleado no accede a incidentes ajenos |
 
@@ -72,9 +72,10 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 |---|---|---|---|---|
 | 1 | `sh db/tests/verify-permissions.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [r07-permisos-bd.txt](docs/evidencias/r07-permisos-bd.txt) |
 | 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida y descarga de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 59 tests sin fallos | 22 dic 2026: 59/59 en Windows 11 y 59/59 en un contenedor Linux, con JDK 25: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
-| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | Sin errores en Windows 11 con Node.js 24 |
+| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 22 dic 2026: sin errores en Windows 11 con Node.js 24 |
+| 4 | Recorrido en el navegador: el empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo consulta | R04 y R05 de principio a fin, con los tres perfiles y los errores de tipo y tamaño | Cada perfil ve solo sus acciones, el archivo se descarga idéntico y todo queda en el registro interno | 22 dic 2026: correcto en Chrome, Windows 11: [capturas](docs/evidencias/capturas/hito-23dic/) |
 
-Capturas de lo que ve y puede hacer cada perfil: [docs/evidencias/capturas/hito-18dic](docs/evidencias/capturas/hito-18dic/).
+Capturas de lo que ve y puede hacer cada perfil: [hito del 18 de diciembre](docs/evidencias/capturas/hito-18dic/) y [archivos, 23 de diciembre](docs/evidencias/capturas/hito-23dic/).
 
 Ciclos TDD (cada paso es un commit distinto):
 

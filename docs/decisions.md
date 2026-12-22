@@ -101,3 +101,100 @@ ENTREGABLES
 - En esta etapa la interfaz es la mínima necesaria para hacer los recorridos. Más adelante la trabajaremos a fondo, con una librería de componentes.
 - Como evidencias guardamos capturas de lo que ve y puede hacer cada perfil, además de la salida de las pruebas.
 - En `docs/` solo ponemos lo que pide el enunciado: las decisiones, el contrato de la API, el modelo de las bases, la trazabilidad, los DFD y las evidencias.
+
+---
+
+## 23 de diciembre: archivos adjuntos en los incidentes
+
+Esta etapa la dividimos en dos partes, con un prompt para cada una: primero el servidor y después la web.
+
+### Prompt de la primera parte
+
+```text
+CONTEXTO
+Seguimos con IncidentHub. Ya funcionan el login, los tres perfiles, los permisos y el registro interno. Ahora toca la etapa del 19 al 23 de diciembre, que haremos en dos partes.
+En esta primera parte queremos poder subir y descargar archivos en un incidente (R04). Solo la parte del servidor. La web y el cifrado los haremos después.
+Antes de empezar, mira el repositorio, la carpeta docs/ y el enunciado, que está en docs/referencia/. La tabla evidences ya está creada, así que úsala y no cambies la base de datos si no hace falta.
+
+REQUERIMIENTOS
+Por orden:
+1. Primero enséñanos un plan corto con lo que vas a hacer. Propón también la issue, con su criterio de aceptación.
+2. Empieza por las pruebas y comprueba que fallan. Prueba lo que tiene que funcionar y también lo que se tiene que rechazar.
+3. Haz que se pueda subir un archivo a un incidente. Pueden hacerlo el empleado que lo creó y los analistas. El administrador no.
+4. Haz que se pueda descargar, con los mismos permisos. Comprueba que el archivo es de ese incidente. Siempre se tiene que descargar, nunca abrirse en el navegador.
+5. Solo aceptamos PNG, JPEG y PDF, de 5 MB como máximo. Comprueba el contenido real del archivo, no te fíes del nombre ni de la extensión. Ojo, que Spring por defecto solo deja subir 1 MB.
+6. Guarda los archivos en storage/ con un nombre interno aleatorio (UUID). El nombre original solo se guarda en la base de datos. Si algo falla a medias, no dejes archivos sueltos.
+7. Pon todo lo de guardar y leer archivos en una sola clase. Así luego será más fácil añadir el cifrado.
+8. Al abrir un incidente, la API tiene que devolver también sus archivos: nombre, tipo, tamaño, quién lo subió y cuándo. No enseñes nunca el nombre interno ni la ruta.
+9. Los errores tienen que ser claros: 400 si no hay archivo o está vacío, 413 si pesa demasiado y 415 si el tipo no vale. Ahora mismo un archivo muy grande daría un error 500, revísalo.
+10. Guarda en el registro interno cada subida, cada descarga y cada archivo rechazado. Si alguien no tiene permiso, que quede como ACCESS_DENIED, igual que ahora.
+11. Actualiza docs/api.md y docs/formato-logs.md con estos cambios.
+
+LIMITACIONES
+- Respeta la estructura que ya tenemos y los identificadores R01-R07.
+- No toques la web ni añadas librerías nuevas.
+- Reutiliza los permisos que ya existen, no los repitas.
+- No guardes en el registro contraseñas, tokens, nombres de archivos ni su contenido.
+- No leas el .env ni subas a Git nada de storage/.
+- Las pruebas tienen que usar una carpeta temporal.
+- Las pruebas de antes tienen que seguir funcionando. Pásalas también en Linux (WSL).
+- No apuntes resultados que no hayas comprobado.
+- Comenta el código de forma sencilla.
+- Trabaja en una rama feature/* desde develop. Los commits y la PR los hacemos nosotros. Avísanos cuando las pruebas fallen, cuando pasen y cuando termines.
+- Si tienes dudas, pregúntanos antes.
+
+ENTREGABLES
+- Subir y descargar archivos funcionando en la API, con sus permisos.
+- Las subidas, descargas y rechazos guardados en el registro interno.
+- Las pruebas y su resultado en docs/evidencias/ y en el README.md.
+- La documentación actualizada.
+- Un resumen corto de lo que has hecho y lo que falta.
+```
+
+### Prompt de la segunda parte
+
+```text
+CONTEXTO
+Seguimos con la etapa del 19 al 23 de diciembre. El servidor ya permite subir y descargar archivos en un incidente.
+Ahora queremos poder hacerlo desde la web. También tenemos que elegir qué vamos a cifrar y repartirnos lo que queda para Navidad.
+Antes de empezar, mira lo que hicimos en la primera parte, la carpeta docs/ y el enunciado.
+
+REQUERIMIENTOS
+Por orden:
+1. Primero enséñanos un plan corto. Propón también las issues, con su criterio de aceptación.
+2. En la página de cada incidente, muestra sus archivos con el nombre, el tipo, el tamaño, quién lo subió y la fecha.
+3. Añade la opción de subir y descargar archivos, según el perfil. El token no puede salir nunca en la URL.
+4. El empleado también tiene que poder añadir un archivo al crear un incidente. Si falla la subida, avísale de que el incidente sí se ha creado.
+5. Muestra errores que se entiendan, sobre todo si el archivo pesa demasiado o no es de un tipo permitido.
+6. Prueba el recorrido entero. El empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo ve en el registro.
+7. Ayúdanos a elegir el control de criptografía, pero no lo programes todavía. Nuestra idea es cifrar los archivos guardados con AES-256-GCM. Compara hacerlo con Spring Security Crypto o con Google Tink, y también la opción de usar solo un HMAC. Explica dónde guardaríamos la clave, qué pasa si se pierde y qué no protege. Después para, que elegimos nosotros.
+8. Actualiza el README.md y docs/trazabilidad.md. Apunta que borrar archivos queda fuera de esta versión.
+9. Revisa el DFD. En la trazabilidad pone que hemos añadido el almacén D4, pero en el .drawio no está. Dinos qué falta y lo dibujamos nosotros.
+10. Propón cómo repartirnos lo que queda del 24 al 30 de diciembre entre Jordi y Sergi, a partes iguales. Falta el cifrado con el segundo ciclo TDD, la prueba de XSS en el navegador, probarlo en otra máquina Linux, la documentación y la release.
+
+LIMITACIONES
+- Respeta la estructura que ya tenemos y los identificadores R01-R07.
+- No te centres en el diseño, usa los estilos que ya hay.
+- No añadas librerías nuevas ni programes el cifrado.
+- Los permisos los decide siempre la API, la web solo esconde botones.
+- No leas el .env ni subas a Git nada de storage/.
+- Las pruebas de antes tienen que seguir funcionando.
+- No apuntes resultados que no hayas comprobado.
+- Comenta el código de forma sencilla.
+- Trabaja en ramas feature/* desde develop, una para la web y otra para la documentación. Los commits y las PR los hacemos nosotros.
+- Si tienes dudas, pregúntanos antes. No pongas como decisión nuestra algo que no hayamos decidido.
+
+ENTREGABLES
+- Subir y descargar archivos funcionando desde la web.
+- Una lista de las capturas que tenemos que hacer.
+- La comparación de las opciones de cifrado. Cuando elijamos, apúntalo en docs/decisions.md con el contexto, las alternativas, por qué lo elegimos, cómo lo comprobaremos y un límite.
+- El README.md y la trazabilidad actualizados.
+- El reparto de tareas del 24 al 30 de diciembre.
+```
+
+### Decisiones del equipo durante esta etapa
+
+- Dividimos la etapa en dos partes: primero subir y descargar archivos en el servidor, y después en la web.
+- Todo lo de guardar y leer archivos va en una sola clase, para que después sea más fácil añadir el cifrado.
+- Borrar archivos queda fuera de esta versión.
+- El control de criptografía todavía no lo hemos elegido. Nuestra idea de partida es cifrar los archivos guardados con AES-256-GCM.
