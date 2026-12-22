@@ -140,7 +140,7 @@ LIMITACIONES
 - Las pruebas de antes tienen que seguir funcionando. Pásalas también en Linux (WSL).
 - No apuntes resultados que no hayas comprobado.
 - Comenta el código de forma sencilla.
-- Trabaja en una rama feature/* desde develop. Los commits y la PR los hacemos nosotros. Avísanos cuando las pruebas fallen, cuando pasen y cuando termines.
+- Trabaja en una rama feature/* desde develop. Avísanos cuando las pruebas fallen, cuando pasen y cuando termines.
 - Si tienes dudas, pregúntanos antes.
 
 ENTREGABLES
@@ -181,7 +181,7 @@ LIMITACIONES
 - Las pruebas de antes tienen que seguir funcionando.
 - No apuntes resultados que no hayas comprobado.
 - Comenta el código de forma sencilla.
-- Trabaja en ramas feature/* desde develop, una para la web y otra para la documentación. Los commits y las PR los hacemos nosotros.
+- Trabaja en ramas feature/* desde develop, una para la web y otra para la documentación.
 - Si tienes dudas, pregúntanos antes. No pongas como decisión nuestra algo que no hayamos decidido.
 
 ENTREGABLES
@@ -197,4 +197,4 @@ ENTREGABLES
 - Dividimos la etapa en dos partes: primero subir y descargar archivos en el servidor, y después en la web.
 - Todo lo de guardar y leer archivos va en una sola clase, para que después sea más fácil añadir el cifrado.
 - Borrar archivos queda fuera de esta versión.
-- El control de criptografía todavía no lo hemos elegido. Nuestra idea de partida es cifrar los archivos guardados con AES-256-GCM.
+- Como control de criptografía elegimos cifrar los archivos guardados con AES-256-GCM, usando Spring Security Crypto. Las alternativas eran Google Tink y usar solo un HMAC.
