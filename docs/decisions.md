@@ -122,7 +122,7 @@ Por orden:
 2. Empieza por las pruebas y comprueba que fallan. Prueba lo que tiene que funcionar y también lo que se tiene que rechazar.
 3. Haz que se pueda subir un archivo a un incidente. Pueden hacerlo el empleado que lo creó y los analistas. El administrador no.
 4. Haz que se pueda descargar, con los mismos permisos. Comprueba que el archivo es de ese incidente. Siempre se tiene que descargar, nunca abrirse en el navegador.
-5. Solo aceptamos PNG, JPEG y PDF, de 5 MB como máximo. Comprueba el contenido real del archivo, no te fíes del nombre ni de la extensión. Ojo, que Spring por defecto solo deja subir 1 MB.
+5. Solo aceptamos PNG, JPEG y PDF, de 5 MB como máximo. Comprueba el contenido real del archivo, no te fíes del nombre ni de la extensión. Ten en cuenta si Spring, por defecto, solo deja subir 1 MB.
 6. Guarda los archivos en storage/ con un nombre interno aleatorio (UUID). El nombre original solo se guarda en la base de datos. Si algo falla a medias, no dejes archivos sueltos.
 7. Pon todo lo de guardar y leer archivos en una sola clase. Así luego será más fácil añadir el cifrado.
 8. Al abrir un incidente, la API tiene que devolver también sus archivos: nombre, tipo, tamaño, quién lo subió y cuándo. No enseñes nunca el nombre interno ni la ruta.
