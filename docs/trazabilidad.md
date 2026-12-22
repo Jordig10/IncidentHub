@@ -40,6 +40,14 @@ R07 separa los datos. **Pendiente de dibujar en el `.drawio`** (issue #3). En el
 | 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Pendiente | |
 | 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
 
+## Reparto del 24 al 30 de diciembre
+
+| Integrante | Tareas |
+|---|---|
+| Sergi | Cifrado de los archivos con el segundo ciclo TDD, DFD (issue #3) y prueba en otra máquina Linux |
+| Jordi | Prueba de XSS en el navegador, cambios de nombre de ficheros, documentación final y release |
+| Por asignar | Diseño visual de la web con una librería de componentes, cuando estén terminadas las funcionalidades |
+
 ## Desviaciones y riesgos
 
 | Tipo | Descripción | Tratamiento |
