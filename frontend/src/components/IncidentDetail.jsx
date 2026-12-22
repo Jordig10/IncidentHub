@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as api from '../api/client.js'
+import EvidenceList from './EvidenceList.jsx'
 import { NEXT_STATUS, SEVERITY_LABEL, STATUS_LABEL, formatDate } from './labels.js'
 
 /**
- * Detalle de un incidente: datos, historial y comentarios.
+ * Detalle de un incidente: datos, archivos, historial y comentarios.
  * El analista puede asignárselo y cambiar el estado (CU2). Los botones dependen del perfil,
  * pero quien decide es la API: si alguien fuerza la petición, recibe 403, 404 o 409.
  */
@@ -36,7 +37,8 @@ export default function IncidentDetail({ id, user, onBack, onChanged }) {
 
   const isAnalyst = user.role === 'ANALYST'
   const assignedToMe = incident.assigneeUsername === user.username
-  const canComment = user.role === 'EMPLOYEE' || isAnalyst
+  // El administrador solo consulta: ni comenta ni sube o descarga archivos.
+  const canParticipate = user.role === 'EMPLOYEE' || isAnalyst
 
   return (
     <section className="card">
@@ -66,6 +68,9 @@ export default function IncidentDetail({ id, user, onBack, onChanged }) {
       )}
       {error && <p className="error" role="alert">{error}</p>}
 
+      <EvidenceList incidentId={id} evidences={incident.evidences} canTransfer={canParticipate}
+                    onUploaded={() => { onChanged(); return load() }} />
+
       <h3>Historial</h3>
       <ul>
         {incident.history.map((h, idx) => (
@@ -82,7 +87,7 @@ export default function IncidentDetail({ id, user, onBack, onChanged }) {
           <li key={c.id}><strong>{c.authorUsername}</strong> · {formatDate(c.createdAt)}<br />{c.body}</li>
         ))}
       </ul>
-      {canComment && (
+      {canParticipate && (
         <form onSubmit={submitComment} className="comment-form">
           <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} rows={2}
                     placeholder="Añadir comentario" required />
