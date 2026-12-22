@@ -18,7 +18,7 @@ Requisito: R07 (base interna separada) · Amenaza relacionada: E5 (Repudiation).
 
 ## Lo que NUNCA se guarda
 
-Contraseñas (ni en claro ni con hash), tokens JWT, cabeceras `Authorization`, cuerpos de petición ni contenido de ficheros. Tampoco el nombre de usuario escrito en un login fallido, porque a veces se escribe la contraseña en ese campo por error.
+Contraseñas (ni en claro ni con hash), tokens JWT, cabeceras `Authorization`, cuerpos de petición, ni nombres o contenido de archivos. Tampoco el nombre de usuario escrito en un login fallido, porque a veces se escribe la contraseña en ese campo por error.
 
 ## Acciones registradas
 
@@ -28,11 +28,12 @@ Contraseñas (ni en claro ni con hash), tokens JWT, cabeceras `Authorization`, c
 | `LOGOUT` | Cierre de sesión | `SUCCESS` | `USER` |
 | `USER_CREATE` | El administrador crea una cuenta | `SUCCESS` | `USER`, `detail` = `role=ROL` |
 | `USER_ROLE_CHANGE` | El administrador cambia el rol de una cuenta | `SUCCESS` | `USER`, `detail` = `ROL_ANTERIOR->ROL_NUEVO` |
-| `ACCESS_DENIED` | Una petición autenticada pide algo que su rol no permite (403) | `DENIED` | ruta en `detail` |
+| `ACCESS_DENIED` | Una petición autenticada pide algo que su rol no permite o sobre un incidente ajeno (403), también al subir o descargar archivos | `DENIED` | ruta en `detail` |
 | `INCIDENT_CREATE` | Alta de incidente | `SUCCESS` | `INCIDENT` |
 | `INCIDENT_ASSIGN` | Un analista se asigna un incidente | `SUCCESS` | `INCIDENT` |
 | `INCIDENT_STATUS_CHANGE` | Cambio de estado | `SUCCESS` / `FAILURE` | `INCIDENT`, `detail` = `ORIGEN->DESTINO` |
-| `EVIDENCE_UPLOAD` / `EVIDENCE_DOWNLOAD` | Subida y descarga de ficheros (R04) | `SUCCESS` / `DENIED` | `EVIDENCE` |
+| `EVIDENCE_UPLOAD` | Subida de un archivo (R04) o archivo rechazado | `SUCCESS` / `FAILURE` | `EVIDENCE` si se guarda; `INCIDENT` si se rechaza, con el motivo en `detail`: `missing_or_empty`, `too_large`, `type_not_allowed` o `malformed` |
+| `EVIDENCE_DOWNLOAD` | Descarga de un archivo (R04) | `SUCCESS` / `FAILURE` | `EVIDENCE`; si falla, `detail` = `not_found` o `storage_error` |
 
 Mínimo exigido por el enunciado: un `LOGIN` con `FAILURE` y un `INCIDENT_STATUS_CHANGE`.
 

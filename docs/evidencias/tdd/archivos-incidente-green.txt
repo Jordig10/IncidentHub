@@ -1,0 +1,37 @@
+# TDD archivos de un incidente (R04) - GREEN - 2026-12-22T17:28:22+01:00
+# Orden: cd backend/incidenthub && ./mvnw test   (Windows 11, JDK 25)
+# Esperado: PASA todo, las pruebas nuevas y las anteriores
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.46 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.343 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.418 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.46 s -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.411 s -- in com.incidenthub.incidenthub.incident.EvidenceServiceTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.904 s -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.incidenthub.incidenthub.incident.FileStorageTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.incidenthub.incidenthub.incident.FileTypeTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.32 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 59, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+# Mismas pruebas en Linux - 2026-12-22T17:30:48+01:00
+# Contenedor eclipse-temurin:25-jdk (JDK 25) sobre WSL2, en dos grupos a la vez: 21 + 38 = 59
+# Orden de cada grupo: ./mvnw -o test -Dtest='Evidence*Test,File*Test'  y  ./mvnw -o test -Dtest='!Evidence*Test,!File*Test'
+Linux 6.18.58.1-microsoft-standard-WSL2
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 50.20 s -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.910 s -- in com.incidenthub.incidenthub.incident.EvidenceServiceTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.038 s -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.incidenthub.incidenthub.incident.FileStorageTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.incidenthub.incidenthub.incident.FileTypeTest
+Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Linux 6.18.58.1-microsoft-standard-WSL2
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.33 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.655 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.600 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.70 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.196 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS

@@ -7,6 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.incidenthub.incidenthub.audit.AuditDataSourceConfig;
 import com.jayway.jsonpath.JsonPath;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -25,6 +28,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.util.FileSystemUtils;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
@@ -49,8 +53,17 @@ public abstract class IntegrationTest {
                     MountableFile.forHostPath(Path.of("../../db").toAbsolutePath().normalize(), 0755),
                     "/docker-entrypoint-initdb.d/");
 
+    /** Carpeta temporal para los archivos subidos en los tests; se borra al terminar. */
+    protected static final Path STORAGE;
+
     static {
         POSTGRES.start();
+        try {
+            STORAGE = Files.createTempDirectory("incidenthub-test-");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> FileSystemUtils.deleteRecursively(STORAGE.toFile())));
     }
 
     @DynamicPropertySource
@@ -60,6 +73,7 @@ public abstract class IntegrationTest {
         r.add("spring.datasource.password", () -> APP_PW);
         r.add("incidenthub.audit.datasource.url", () -> base + "incidenthub_log");
         r.add("incidenthub.audit.datasource.password", () -> LOG_PW);
+        r.add("incidenthub.storage.dir", STORAGE::toString);
         byte[] secret = new byte[48];
         new SecureRandom().nextBytes(secret);
         r.add("incidenthub.jwt.secret", () -> Base64.getEncoder().encodeToString(secret));

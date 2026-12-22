@@ -6,6 +6,7 @@ import com.incidenthub.incidenthub.audit.AuditService;
 import com.incidenthub.incidenthub.common.ApiException;
 import com.incidenthub.incidenthub.incident.IncidentDtos.CommentView;
 import com.incidenthub.incidenthub.incident.IncidentDtos.CreateIncidentRequest;
+import com.incidenthub.incidenthub.incident.IncidentDtos.EvidenceView;
 import com.incidenthub.incidenthub.incident.IncidentDtos.HistoryEntry;
 import com.incidenthub.incidenthub.incident.IncidentDtos.IncidentDetail;
 import com.incidenthub.incidenthub.incident.IncidentDtos.IncidentSummary;
@@ -39,14 +40,17 @@ public class IncidentService {
     private final IncidentRepository incidents;
     private final StatusChangeRepository history;
     private final CommentRepository comments;
+    private final EvidenceRepository evidences;
     private final UserRepository users;
     private final AuditService audit;
 
     public IncidentService(IncidentRepository incidents, StatusChangeRepository history,
-                           CommentRepository comments, UserRepository users, AuditService audit) {
+                           CommentRepository comments, EvidenceRepository evidences,
+                           UserRepository users, AuditService audit) {
         this.incidents = incidents;
         this.history = history;
         this.comments = comments;
+        this.evidences = evidences;
         this.users = users;
         this.audit = audit;
     }
@@ -125,7 +129,7 @@ public class IncidentService {
      * Devuelve el incidente si el usuario puede verlo: 404 si no existe y 403 (registrado como
      * ACCESS_DENIED) si es de otro empleado.
      */
-    private Incident findVisible(CurrentUser user, Long id) {
+    public Incident findVisible(CurrentUser user, Long id) {
         Incident incident = incidents.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, NOT_FOUND));
         IncidentPolicy.checkCanView(user, incident);
@@ -135,12 +139,14 @@ public class IncidentService {
     private IncidentDetail detail(Incident i) {
         List<StatusChange> changes = history.findByIncidentIdOrderByIdAsc(i.getId());
         List<Comment> notes = comments.findByIncidentIdOrderByIdAsc(i.getId());
+        List<Evidence> files = evidences.findByIncidentIdOrderByIdAsc(i.getId());
 
         Set<Long> ids = new HashSet<>();
         ids.add(i.getReporterId());
         ids.add(i.getAssigneeId());
         changes.forEach(c -> ids.add(c.getChangedBy()));
         notes.forEach(c -> ids.add(c.getAuthorId()));
+        files.forEach(f -> ids.add(f.getUploadedBy()));
         Map<Long, String> names = usernames(ids);
 
         return new IncidentDetail(i.getId(), i.getTitle(), i.getDescription(), i.getAffectedAsset(),
@@ -149,7 +155,8 @@ public class IncidentService {
                 changes.stream().map(c -> new HistoryEntry(c.getFromStatus(), c.getToStatus(),
                         names.get(c.getChangedBy()), c.getChangedAt())).toList(),
                 notes.stream().map(c -> new CommentView(c.getId(), names.get(c.getAuthorId()),
-                        c.getBody(), c.getCreatedAt())).toList());
+                        c.getBody(), c.getCreatedAt())).toList(),
+                files.stream().map(f -> EvidenceView.of(f, names.get(f.getUploadedBy()))).toList());
     }
 
     private Map<Long, String> usernames(Collection<Long> ids) {
