@@ -39,7 +39,7 @@ public final class IncidentDtos {
             Long id, String title, String description, String affectedAsset, Severity severity,
             IncidentStatus status, String reporterUsername, String assigneeUsername,
             Instant createdAt, Instant updatedAt,
-            List<HistoryEntry> history, List<CommentView> comments) {
+            List<HistoryEntry> history, List<CommentView> comments, List<EvidenceView> evidences) {
     }
 
     public record HistoryEntry(IncidentStatus fromStatus, IncidentStatus toStatus, String changedBy, Instant changedAt) {
