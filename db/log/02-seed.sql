@@ -1,4 +1,4 @@
--- Datos FICTICIOS de la base interna: eventos de ejemplo con el formato de docs/formato-logs.md.
+-- Datos FICTICIOS de la base interna: eventos de ejemplo con el formato de docs/bases-de-datos.md.
 -- Ningún evento contiene contraseñas, tokens ni cuerpos de petición.
 -- Los actor_id corresponden a las cuentas de db/app/02-seed.sql (1 empleado1, 2 empleado2, 3 analista1, 4 admin1).
 

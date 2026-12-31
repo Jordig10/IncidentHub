@@ -22,7 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.util.WebUtils;
 
-/** R04 · Archivos de un incidente. El administrador no puede subir ni descargar. Contrato en docs/api.md. */
+/** R04 · Archivos de un incidente. El administrador no puede subir ni descargar. Contrato en docs/contrato-api.md. */
 @RestController
 @RequestMapping("/api/incidents/{incidentId}/evidences")
 @PreAuthorize("hasAnyRole('EMPLOYEE', 'ANALYST')")

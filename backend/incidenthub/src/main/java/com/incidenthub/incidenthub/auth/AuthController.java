@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** R01: iniciar sesión, cerrar sesión y consultar el propio perfil. Contrato en docs/api.md. */
+/** R01: iniciar sesión, cerrar sesión y consultar el propio perfil. Contrato en docs/contrato-api.md. */
 @RestController
 @RequestMapping("/api")
 public class AuthController {
