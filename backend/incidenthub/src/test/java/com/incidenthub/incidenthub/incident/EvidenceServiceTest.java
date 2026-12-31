@@ -11,6 +11,7 @@ import com.incidenthub.incidenthub.security.CurrentUser;
 import com.incidenthub.incidenthub.user.Role;
 import com.incidenthub.incidenthub.user.UserRepository;
 import java.nio.file.Path;
+import java.util.Base64;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,7 +30,7 @@ class EvidenceServiceTest {
         EvidenceRepository evidences = mock(EvidenceRepository.class);
         when(evidences.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("fallo simulado"));
         EvidenceService service = new EvidenceService(mock(IncidentService.class), evidences,
-                new FileStorage(folder), mock(UserRepository.class), mock(AuditService.class));
+                new FileStorage(folder, Base64.getEncoder().encodeToString(new byte[32])), mock(UserRepository.class), mock(AuditService.class));
 
         MockMultipartFile file = new MockMultipartFile("file", "informe.pdf", null, "%PDF-1.7".getBytes());
         assertThatThrownBy(() -> service.upload(new CurrentUser(1L, Role.EMPLOYEE), 1L, () -> file))
