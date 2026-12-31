@@ -35,9 +35,15 @@ docs                  Documentación y evidencias
 
 ## Puesta en marcha (Linux)
 
-Requisitos: Docker con Compose, JDK 25 y Node.js 24.
+Requisitos: Git, Docker con Compose, JDK 25 y Node.js 24. Puertos libres: 5432, 8080 y 4173 (5173 para desarrollo).
+
+La build está en `build/`, solo en la rama `release`. En Windows, los mismos comandos funcionan dentro de WSL con Ubuntu.
 
 ```bash
+# 0. Clonar la versión que se entrega
+git clone --branch release https://github.com/Jordig10/IncidentHub.git
+cd IncidentHub
+
 # 1. Configuración local (las contraseñas NO se suben al repositorio)
 cp .env.example .env
 sed -i "s|^POSTGRES_SUPERUSER_PASSWORD=.*|POSTGRES_SUPERUSER_PASSWORD=$(openssl rand -hex 16)|; \
@@ -53,11 +59,37 @@ sed -i "s|^POSTGRES_SUPERUSER_PASSWORD=.*|POSTGRES_SUPERUSER_PASSWORD=$(openssl 
 docker compose up -d
 sh db/tests/comprobar-permisos.sh        # esperado: "Fallos: 0"
 
-# 3. Backend (http://localhost:8080)
-cd backend/incidenthub && ./mvnw spring-boot:run
+# 3. Arrancar el backend, desde la raíz del proyecto (http://localhost:8080)
+java -jar build/backend/incidenthub.jar
 
-# 4. Frontend (http://127.0.0.1:5173), en otra terminal
-cd frontend && npm ci && npm run dev
+# 4. Arrancar la web, en otra terminal y desde la raíz del proyecto
+cd frontend && npm ci && npx vite preview --outDir ../build/frontend
+```
+
+Abrir http://127.0.0.1:4173 y entrar con una de las cuentas de ejemplo. `Ctrl+C` para cada programa y `docker compose down` para las bases.
+
+Para pasar las pruebas, desde la raíz del proyecto:
+
+```bash
+(cd backend/incidenthub && ./mvnw test)                          # esperado: 63 pruebas y BUILD SUCCESS
+(cd frontend && npm ci && npm run lint && npm run build)         # esperado: sin errores
+```
+
+### Para desarrollar
+
+```bash
+(cd backend/incidenthub && ./mvnw spring-boot:run)
+(cd frontend && npm ci && npm run dev)                           # en otra terminal: http://127.0.0.1:5173
+```
+
+### Cómo se genera `build/`
+
+```bash
+(cd backend/incidenthub && ./mvnw clean package)
+(cd frontend && npm ci && npm run build)
+mkdir -p build/backend
+cp backend/incidenthub/target/incidenthub-0.0.1-SNAPSHOT.jar build/backend/incidenthub.jar
+rm -rf build/frontend && cp -r frontend/dist build/frontend
 ```
 
 Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`.
@@ -76,8 +108,8 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 | # | Orden | Qué prueba | Resultado esperado | Resultado obtenido (17 dic 2026) |
 |---|---|---|---|---|
 | 1 | `sh db/tests/comprobar-permisos.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [permisos-bases-de-datos.txt](docs/evidencias/permisos-bases-de-datos.txt) |
-| 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 31 dic 2026: 63/63 en Windows 11 con JDK 25: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
-| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 31 dic 2026: sin errores en Windows 11 con Node.js 24 |
+| 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 31 dic 2026: 63/63 en Ubuntu (WSL): [arranque-build-ubuntu.txt](docs/evidencias/arranque-build-ubuntu.txt), y en Windows 11: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
+| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 31 dic 2026: sin errores en Linux y en Windows 11, con Node.js 24 |
 | 4 | Recorrido en el navegador: el empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo consulta | R04 y R05 de principio a fin, con los tres perfiles y los errores de tipo y tamaño | Cada perfil ve solo sus acciones, el archivo se descarga idéntico y todo queda en el registro interno | 31 dic 2026, con el diseño final: correcto en Chrome 159, Windows 11: [capturas](docs/evidencias/capturas/diseno-final/) |
 | 5 | En el navegador, empleado1 comenta `<img src=x onerror=alert(1)>` y analista1 abre el incidente | E3: el texto del usuario no se ejecuta | Se lee como texto y no salta ninguna ventana | 31 dic 2026: correcto en Chrome 159, Windows 11: [captura](docs/evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), PR [#36](https://github.com/Jordig10/IncidentHub/pull/36) |
 
