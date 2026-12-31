@@ -1,6 +1,6 @@
 package com.incidenthub.incidenthub.audit;
 
-/** Lista cerrada de acciones del registro interno (ver docs/formato-logs.md). */
+/** Lista cerrada de acciones del registro interno (ver docs/bases-de-datos.md). */
 public enum AuditAction {
     LOGIN,
     LOGOUT,

@@ -51,7 +51,7 @@ sed -i "s|^POSTGRES_SUPERUSER_PASSWORD=.*|POSTGRES_SUPERUSER_PASSWORD=$(openssl 
 
 # 2. Crear las dos bases, sus usuarios SQL y cargar los datos ficticios
 docker compose up -d
-sh db/tests/verify-permissions.sh        # esperado: "Fallos: 0"
+sh db/tests/comprobar-permisos.sh        # esperado: "Fallos: 0"
 
 # 3. Backend (http://localhost:8080)
 cd backend/incidenthub && ./mvnw spring-boot:run
@@ -75,7 +75,7 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 
 | # | Orden | Qué prueba | Resultado esperado | Resultado obtenido (17 dic 2026) |
 |---|---|---|---|---|
-| 1 | `sh db/tests/verify-permissions.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [r07-permisos-bd.txt](docs/evidencias/r07-permisos-bd.txt) |
+| 1 | `sh db/tests/comprobar-permisos.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [permisos-bases-de-datos.txt](docs/evidencias/permisos-bases-de-datos.txt) |
 | 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 31 dic 2026: 63/63 en Windows 11 con JDK 25: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
 | 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 31 dic 2026: sin errores en Windows 11 con Node.js 24 |
 | 4 | Recorrido en el navegador: el empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo consulta | R04 y R05 de principio a fin, con los tres perfiles y los errores de tipo y tamaño | Cada perfil ve solo sus acciones, el archivo se descarga idéntico y todo queda en el registro interno | 31 dic 2026, con el diseño final: correcto en Chrome 159, Windows 11: [capturas](docs/evidencias/capturas/diseno-final/) |
@@ -95,10 +95,10 @@ Ciclos TDD (cada paso es un commit distinto):
 
 ## Documentación
 
-- [Decisiones y prompts de cada hito](docs/decisions.md)
-- [Contrato de la API](docs/api.md)
-- [Modelo de las dos bases](docs/modelo-bd.md) y [formato del registro interno](docs/formato-logs.md)
-- [Trazabilidad con la AA1.1, estado de los hitos y riesgos](docs/trazabilidad.md)
+- [Decisiones y prompts de cada hito](docs/decisions.md). Los prompts conservan los nombres antiguos de algunos ficheros
+- [Contrato de la API](docs/contrato-api.md)
+- [Las dos bases de datos y el formato del registro interno](docs/bases-de-datos.md)
+- [Trazabilidad con la AA1.1, estado de los hitos y riesgos](docs/trazabilidad-y-riesgos.md)
 - [DFD editable](docs/dfd/Grup2_IncidentHub_DFD.drawio)
 - Enunciado y diseño de partida: [docs/referencia](docs/referencia/)
 

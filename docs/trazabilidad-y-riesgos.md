@@ -11,8 +11,8 @@ Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base
 | R03 | Consulta según el perfil y comentarios de texto | Hecho | #1, #2 |
 | R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Hecho: subir y descargar, en la API y en la web, y cifrados en el disco. Borrar archivos queda fuera de esta versión | #22, #24, #34 |
 | R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho. Diseño con Mantine, en modo claro y oscuro: [capturas](evidencias/capturas/diseno-final/) | #6, #2, #39 |
-| R06 | API REST con contrato documentado en [api.md](api.md) | Hecho | #5, #1 |
-| R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([modelo-bd.md](modelo-bd.md)) | Hecho | #4, #11 |
+| R06 | API REST con contrato documentado en [contrato-api.md](contrato-api.md) | Hecho | #5, #1 |
+| R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([bases-de-datos.md](bases-de-datos.md)) | Hecho | #4, #11 |
 
 ## Tres amenazas prioritarias
 
@@ -24,7 +24,7 @@ Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base
 | **Requisito de seguridad** | La gestión de cuentas y del registro solo la hace ADMIN, comprobado en el servidor, y cada denegación queda registrada | En cada operación la API comprueba el permiso sobre el incidente concreto | El texto del usuario nunca se interpreta como HTML |
 | **Control** | Regla `/api/admin/** → hasRole(ADMIN)` más `@PreAuthorize` en `AdminController`; `ACCESS_DENIED` en `incidenthub_log`; el admin no puede cambiar su propio rol | `IncidentPolicy`: un empleado solo accede a sus incidentes y solo el analista asignado cambia el estado (403 + `ACCESS_DENIED`) | React escapa el texto (sin `dangerouslySetInnerHTML`), cabecera CSP `default-src 'none'` en la API y límite de longitud |
 | **Prueba** | `AdminAccessTest`, `AdminUserManagementTest` | `IncidentApiTest`: `employeeCannotReadOthersIncident`, `analystMustBeAssignee`, `comments` | `IncidentApiTest.comments`: la API guarda `<img src=x onerror=alert(1)>` como texto literal. En el navegador (31 dic, Chrome 159, Windows 11): empleado1 lo escribe en un comentario y analista1 lo abre; se lee como texto y no se ejecuta |
-| **Evidencia** | TDD: [red](evidencias/tdd/ciclo1-red.txt) → [green](evidencias/tdd/ciclo1-green.txt) → [refactor](evidencias/tdd/ciclo1-refactor.txt); ampliación: [red](evidencias/tdd/ciclo1b-admin-red.txt) → [green](evidencias/tdd/ciclo1b-admin-green.txt) → [refactor](evidencias/tdd/ciclo1b-admin-refactor.txt) | TDD: [red](evidencias/tdd/incidentes-permisos-red.txt) → [green](evidencias/tdd/incidentes-permisos-green.txt) → [refactor](evidencias/tdd/incidentes-permisos-refactor.txt); [captura 05](evidencias/capturas/hito-18dic/05-empleado2-solo-los-suyos.png): empleado2 no ve el incidente de empleado1 | [Captura](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png): analista1 ve el comentario como texto |
+| **Evidencia** | TDD: [red](evidencias/tdd/solo-admin-1-red.txt) → [green](evidencias/tdd/solo-admin-1-green.txt) → [refactor](evidencias/tdd/solo-admin-1-refactor.txt); ampliación: [red](evidencias/tdd/alta-usuarios-1-red.txt) → [green](evidencias/tdd/alta-usuarios-1-green.txt) → [refactor](evidencias/tdd/alta-usuarios-1-refactor.txt) | TDD: [red](evidencias/tdd/permisos-incidente-1-red.txt) → [green](evidencias/tdd/permisos-incidente-1-green.txt) → [refactor](evidencias/tdd/permisos-incidente-1-refactor.txt); [captura 05](evidencias/capturas/hito-18dic/05-empleado2-solo-los-suyos.png): empleado2 no ve el incidente de empleado1 | [Captura](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png): analista1 ve el comentario como texto |
 
 ## Control criptográfico
 
@@ -45,7 +45,7 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 
 | Fecha | Qué pide el enunciado | Estado | Evidencia |
 |---|---|---|---|
-| 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
+| 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [permisos-bases-de-datos.txt](evidencias/permisos-bases-de-datos.txt), [recorrido-11dic.txt](evidencias/recorrido-11dic.txt), [bases-de-datos.md](bases-de-datos.md) |
 | 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
 | 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Hecho el 22 dic, con el recorrido completo de los tres perfiles. Control elegido: cifrar los archivos guardados con AES-256-GCM (Spring Security Crypto) | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
 | 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Cifrado, segundo ciclo TDD, prueba de XSS, DFD y diseño de la web hechos el 31 dic. Falta la prueba en otra máquina Linux | [tdd/](evidencias/tdd/), [captura XSS](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), [diseño final](evidencias/capturas/diseno-final/) |
