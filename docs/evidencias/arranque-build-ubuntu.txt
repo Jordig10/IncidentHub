@@ -1,0 +1,40 @@
+# Pruebas y arranque de la build en Ubuntu 26.04 (WSL2), JDK 25.0.5.1 y Node.js 24. Fecha: 2026-12-31. Commit: ccb3d28
+# Desde un clon limpio. Para no tocar otra base, el ensayo usó un contenedor temporal en el puerto 55432.
+# Aún falta repetirlo en otra máquina Linux, por otro integrante.
+
+## Pruebas del backend, en dos partes a la vez (25 + 38 = 63)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.393 s -- in com.incidenthub.incidenthub.incident.EvidenceServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.52 s -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.incidenthub.incidenthub.incident.FileTypeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.incidenthub.incidenthub.incident.FileEncryptionTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.18 s -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.incidenthub.incidenthub.incident.FileStorageTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.76 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.26 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.331 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.105 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## Web: npm ci, npm run lint y npm run build, en un contenedor node:24-alpine
+Sin errores
+
+## Arranque de la build
+OK   (permitido) ih_app lee usuarios de su base
+OK   (denegado)  ih_app NO puede conectarse a la base interna
+OK   (denegado)  ih_app NO puede crear tablas (sin DDL)
+OK   (denegado)  ih_app NO puede borrar el historial
+OK   (denegado)  ih_log NO puede conectarse a la base de la app
+OK   (permitido) ih_log lee el registro
+OK   (denegado)  ih_log NO puede modificar eventos
+OK   (denegado)  ih_log NO puede borrar eventos
+Fallos: 0
+api sin sesión: 401 · web: 200 · <title>IncidentHub</title>
+login empleado1 200
+login analista1 200
+login admin1 200
+2026-12-31T14:41:01.897+01:00  INFO 4518 --- [incidenthub] [           main] c.i.incidenthub.IncidenthubApplication   : Started IncidenthubApplication in 5.434 seconds (process running for 5.958)

@@ -76,6 +76,6 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 | Riesgo aceptado | En el móvil, la tabla de incidentes se desplaza de lado | La aplicación se usa sobre todo en el ordenador |
 | Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
 | Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
-| Riesgo pendiente | Las pruebas del backend pasan en un contenedor Linux, pero aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes de la entrega. Las 4 pruebas del cifrado solo se han pasado en Windows |
+| Riesgo pendiente | Las pruebas y la build funcionan en Ubuntu (WSL) ([evidencia](evidencias/arranque-build-ubuntu.txt)), pero aún no se han probado en una máquina Linux distinta | Debe hacerlo otro integrante antes de la entrega |
 | Riesgo aceptado | Los archivos subidos antes del cifrado no se pueden descargar | Solo había archivos de prueba en local |
 | Riesgo pendiente | Si alguien con acceso al disco intercambia dos archivos cifrados, no se detecta: el `sha256` se guarda, pero no se compara al descargar | Pendiente de decidir |
