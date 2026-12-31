@@ -138,7 +138,7 @@
         <mxCell id="6Q7Cl5xwaFzjr0KvsKQ8-26" edge="1" parent="1" source="6Q7Cl5xwaFzjr0KvsKQ8-9" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.2778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.7143;entryDx=0;entryDy=0;entryPerimeter=0;" target="6Q7Cl5xwaFzjr0KvsKQ8-11" value="&lt;b&gt;F1.12&lt;/b&gt;&lt;br&gt;Metadatos de&lt;br&gt;evidencia">
           <mxGeometry relative="1" x="0.35" as="geometry" />
         </mxCell>
-        <mxCell id="6Q7Cl5xwaFzjr0KvsKQ8-27" edge="1" parent="1" source="6Q7Cl5xwaFzjr0KvsKQ8-9" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.7778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="6Q7Cl5xwaFzjr0KvsKQ8-12" value="&lt;b&gt;F1.11&lt;/b&gt;&lt;br&gt;Ficheros">
+        <mxCell id="6Q7Cl5xwaFzjr0KvsKQ8-27" edge="1" parent="1" source="6Q7Cl5xwaFzjr0KvsKQ8-9" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.7778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="6Q7Cl5xwaFzjr0KvsKQ8-12" value="&lt;b&gt;F1.11&lt;/b&gt;&lt;br&gt;Ficheros cifrados">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="6Q7Cl5xwaFzjr0KvsKQ8-28" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#000000;fontStyle=1;" value="Nivel 1" vertex="1">
@@ -316,7 +316,7 @@
         <mxCell id="F2_C2_4_2" edge="1" parent="1" source="n_4_1" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_4_2" value="&lt;b&gt;F2.C2&lt;/b&gt;&lt;br&gt;Fichero&lt;br&gt;validado">
           <mxGeometry relative="1" x="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="F2_C3_D3" edge="1" parent="1" source="n_4_2" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_D3" value="&lt;b&gt;F2.C3&lt;/b&gt;&lt;br&gt;Fichero con&lt;br&gt;nombre UUID">
+        <mxCell id="F2_C3_D3" edge="1" parent="1" source="n_4_2" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_D3" value="&lt;b&gt;F2.C3&lt;/b&gt;&lt;br&gt;Fichero cifrado con&lt;br&gt;nombre UUID">
           <mxGeometry relative="1" x="-0.2" as="geometry" />
         </mxCell>
         <mxCell id="F2_C4_4_3" edge="1" parent="1" source="n_4_2" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_4_3" value="&lt;b&gt;F2.C4&lt;/b&gt;&lt;br&gt;Ruta y hash">
@@ -336,7 +336,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="F2_C8_4_4" edge="1" parent="1" source="n_D3" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_4_4" value="&lt;b&gt;F2.C8&lt;/b&gt;&lt;br&gt;Fichero">
+        <mxCell id="F2_C8_4_4" edge="1" parent="1" source="n_D3" style="endArrow=classic;startArrow=none;html=1;rounded=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_4_4" value="&lt;b&gt;F2.C8&lt;/b&gt;&lt;br&gt;Fichero cifrado">
           <mxGeometry relative="1" x="0.1" as="geometry">
             <Array as="points">
               <mxPoint x="1530" y="805" />
@@ -414,6 +414,7 @@
         <mxCell id="t2" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=10;fontColor=#C00000;" value="TB2 API ↔ datos" vertex="1">
           <mxGeometry height="18" width="200" x="1090" y="1280" as="geometry" />
         </mxCell>
+        <mxCell id="t3" value="Azul: entidad externa | Verde: proceso | Líneas paralelas: almacén | Línea roja discontinua: frontera de confianza. Los ficheros se cifran en 4.2 y se descifran en 4.4 (AES-256-GCM)." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=9;fontColor=#666666;" vertex="1" parent="1"><mxGeometry x="30" y="1310" width="1500" height="18" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
