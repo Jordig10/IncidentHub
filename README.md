@@ -100,9 +100,8 @@ Ciclos TDD (cada paso es un commit distinto):
 - [Modelo de las dos bases](docs/modelo-bd.md) y [formato del registro interno](docs/formato-logs.md)
 - [Trazabilidad con la AA1.1, estado de los hitos y riesgos](docs/trazabilidad.md)
 - [DFD editable](docs/dfd/Grup2_IncidentHub_DFD.drawio)
-- [Cómo hemos usado la IA](docs/uso-de-la-ia.md)
 - Enunciado y diseño de partida: [docs/referencia](docs/referencia/)
 
 ## Uso de IA agéntica
 
-El desarrollo se hace con Claude Code dentro de Visual Studio Code. Cada hito empieza con un prompt estructurado (CONTEXTO, REQUERIMIENTOS, LIMITACIONES, ENTREGABLES), recogido en [docs/decisions.md](docs/decisions.md) junto con las decisiones del equipo. La IA trabaja en ramas `feature/*`, escribe primero las pruebas (TDD) y deja evidencias de cada ejecución. El equipo revisa cada cambio, decide los puntos abiertos y hace la revisión cruzada de las PR antes de integrarlas en `develop`. Más detalle en [docs/uso-de-la-ia.md](docs/uso-de-la-ia.md).
+El desarrollo se hace con Claude Code dentro de Visual Studio Code. Cada hito empieza con un prompt estructurado (CONTEXTO, REQUERIMIENTOS, LIMITACIONES, ENTREGABLES), recogido en [docs/decisions.md](docs/decisions.md) junto con las decisiones del equipo. La IA trabaja en ramas `feature/*`, escribe primero las pruebas (TDD) y deja evidencias de cada ejecución. El equipo revisa cada cambio, decide los puntos abiertos y hace la revisión cruzada de las PR antes de integrarlas en `develop`.
