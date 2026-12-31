@@ -1,5 +1,11 @@
 // Textos de la interfaz para los valores que devuelve la API.
 
+export const ROLE_LABEL = {
+  EMPLOYEE: 'Empleado',
+  ANALYST: 'Analista',
+  ADMIN: 'Administrador',
+}
+
 export const STATUS_LABEL = {
   REPORTED: 'Reportado',
   TRIAGED: 'Triado',

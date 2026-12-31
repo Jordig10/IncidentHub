@@ -1,5 +1,5 @@
 -- Base interna del servidor: incidenthub_log
--- Registro de trazabilidad. Formato documentado en docs/formato-logs.md.
+-- Registro de trazabilidad. Formato documentado en docs/bases-de-datos.md.
 -- Prohibido guardar contraseñas, tokens o cuerpos de petición.
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;

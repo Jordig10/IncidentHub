@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * R02/R03. El rol se comprueba aquí (@PreAuthorize); el permiso sobre cada incidente, en IncidentService.
- * Contrato en docs/api.md.
+ * Contrato en docs/contrato-api.md.
  */
 @RestController
 @RequestMapping("/api/incidents")

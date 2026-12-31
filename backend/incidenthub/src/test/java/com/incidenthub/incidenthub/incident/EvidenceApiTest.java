@@ -232,6 +232,45 @@ class EvidenceApiTest extends IntegrationTest {
         assertAudit(res, "EVIDENCE_DOWNLOAD", "FAILURE", "not_found");
     }
 
+    // ---------- Cifrado en disco ----------
+
+    /** Ruta en el disco del único archivo guardado desde que se tomó la lista "before". */
+    private Path storedPathAfter(Set<String> before) throws IOException {
+        Set<String> added = storedFiles();
+        added.removeAll(before);
+        assertThat(added).hasSize(1);
+        return STORAGE.resolve(added.iterator().next());
+    }
+
+    @Test
+    @DisplayName("Un archivo cifrado en el disco se descarga igual que el original")
+    void encryptedFileIsDownloadedAsOriginal() throws Exception {
+        Set<String> before = storedFiles();
+        String id = uploadedId("captura.pdf", PDF);
+
+        assertThat(Files.readAllBytes(storedPathAfter(before))).as("contenido en el disco").isNotEqualTo(PDF);
+        getAs(empleado1, url(incidentId) + "/" + id)
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(PDF));
+    }
+
+    @Test
+    @DisplayName("Si alguien cambia el archivo en el disco, no se descarga y queda como FAILURE en el registro")
+    void modifiedFileIsNotDownloaded() throws Exception {
+        Set<String> before = storedFiles();
+        String id = uploadedId("captura.pdf", PDF);
+        Path stored = storedPathAfter(before);
+        byte[] modified = Files.readAllBytes(stored);
+        modified[modified.length - 1] ^= 1;
+        Files.write(stored, modified);
+
+        MvcResult res = getAs(empleado1, url(incidentId) + "/" + id)
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Error interno"))
+                .andReturn();
+        assertAudit(res, "EVIDENCE_DOWNLOAD", "FAILURE", null);
+    }
+
     // ---------- Lista en el incidente ----------
 
     @Test

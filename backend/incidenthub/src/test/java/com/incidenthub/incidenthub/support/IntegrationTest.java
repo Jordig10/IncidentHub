@@ -74,6 +74,9 @@ public abstract class IntegrationTest {
         r.add("incidenthub.audit.datasource.url", () -> base + "incidenthub_log");
         r.add("incidenthub.audit.datasource.password", () -> LOG_PW);
         r.add("incidenthub.storage.dir", STORAGE::toString);
+        byte[] storageKey = new byte[32];
+        new SecureRandom().nextBytes(storageKey);
+        r.add("incidenthub.storage.key", () -> Base64.getEncoder().encodeToString(storageKey));
         byte[] secret = new byte[48];
         new SecureRandom().nextBytes(secret);
         r.add("incidenthub.jwt.secret", () -> Base64.getEncoder().encodeToString(secret));

@@ -1,0 +1,22 @@
+# TDD cifrado de los archivos (R04) - GREEN - 2026-12-31T11:24:07+01:00
+# Dos grupos a la vez: 25 + 38 = 63 pruebas, todas pasan (en Red fallaban 4)
+
+# Orden: cd backend/incidenthub && ./mvnw -o test -Dtest='Evidence*Test,File*Test'
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.10 s -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.356 s -- in com.incidenthub.incidenthub.incident.EvidenceServiceTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.830 s -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.incidenthub.incidenthub.incident.FileEncryptionTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.incidenthub.incidenthub.incident.FileStorageTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.incidenthub.incidenthub.incident.FileTypeTest
+Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+# Orden: cd backend/incidenthub && ./mvnw -o test -Dtest='!Evidence*Test,!File*Test'
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.81 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.425 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.434 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.65 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
