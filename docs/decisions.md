@@ -198,3 +198,80 @@ ENTREGABLES
 - Todo lo de guardar y leer archivos va en una sola clase, para que después sea más fácil añadir el cifrado.
 - Borrar archivos queda fuera de esta versión.
 - Como control de criptografía elegimos cifrar los archivos guardados con AES-256-GCM, usando Spring Security Crypto. Las alternativas eran Google Tink y usar solo un HMAC.
+
+---
+
+## 30 de diciembre: cifrado, prueba de XSS y documentación
+
+### Prompt del cifrado
+
+```text
+CONTEXTO
+Seguimos con IncidentHub. Los archivos de los incidentes se guardan en storage/ sin cifrar. Queremos cifrarlos con AES-256-GCM usando Spring Security Crypto, que ya lo tenemos. Este será nuestro segundo ciclo TDD.
+
+REQUERIMIENTOS
+1. Red: escribe solo las pruebas y comprueba que fallan. Son cuatro:
+   - El archivo guardado en el disco no es igual que el original.
+   - Al descargarlo sale igual que el original.
+   - Si alguien cambia el archivo en el disco, no se puede descargar y queda como FAILURE en el registro interno.
+   - Con otra clave no se puede leer.
+   Para aquí y avísanos para hacer el commit.
+2. Green: añade el cifrado dentro de FileStorage con AesGcmBytesEncryptor, lo justo para que pasen. Para otra vez y avísanos.
+3. Refactor: limpia el código si hace falta. Si no hace falta, dilo.
+4. La clave va en el .env y no puede ser la misma que la del JWT. Pon un ejemplo falso en .env.example y el comando para crearla en el README.md.
+5. Guarda la salida de cada paso en docs/evidencias/tdd/.
+
+LIMITACIONES
+- No añadas librerías ni cambies la base de datos.
+- Toca solo lo necesario.
+- No leas el .env ni enseñes la clave en errores o registros.
+- Las pruebas de antes tienen que seguir pasando.
+- Trabaja en una rama feature/* desde develop.
+
+ENTREGABLES
+- Los archivos cifrados y las pruebas pasando.
+- Las salidas de Red, Green y Refactor.
+```
+
+### Prompt de la prueba de XSS
+
+```text
+CONTEXTO
+Nos falta comprobar en el navegador que un comentario con código no se ejecuta (amenaza E3).
+
+REQUERIMIENTOS
+1. Mira si React muestra siempre como texto lo que escribe el usuario.
+2. Danos los pasos para probarlo con <img src=x onerror=alert(1)> en un comentario, y dinos qué captura hacer.
+3. Cuando te digamos el resultado, actualiza la fila de E3 en docs/trazabilidad.md.
+
+LIMITACIONES
+- No cambies código si no hay ningún fallo. Si lo hay, avísanos antes.
+- Trabaja en una rama feature/* desde develop.
+
+ENTREGABLES
+- Los pasos de la prueba.
+- La trazabilidad actualizada.
+```
+
+### Prompt de la documentación
+
+```text
+CONTEXTO
+El cifrado y la prueba de XSS ya están. Queremos dejar la documentación al día antes de entregar. El enunciado está en docs/referencia/.
+
+REQUERIMIENTOS
+1. Compara lo que pide el enunciado con lo que tenemos y dinos en una lista corta qué falta.
+2. Actualiza el README.md y los documentos de docs/ solo donde haga falta: cifrado, DFD, pruebas, estado de las etapas, retrasos y riesgos.
+3. En docs/decisions.md, ayúdanos a completar las decisiones más importantes con el contexto, las alternativas, por qué la elegimos, cómo lo comprobamos y un límite. Pregúntanos lo que no sepas.
+4. Añade un apartado corto sobre cómo hemos usado la IA. Tiene que decir qué propuestas aceptamos, cambiamos o descartamos, y dejar sitio para nuestras capturas.
+
+LIMITACIONES
+- No toques el código.
+- No inventes decisiones ni resultados.
+- Escribe sencillo y corto.
+- Trabaja en una rama feature/* desde develop.
+
+ENTREGABLES
+- La lista de lo que falta.
+- La documentación actualizada.
+```

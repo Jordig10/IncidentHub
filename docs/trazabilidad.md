@@ -4,13 +4,13 @@
 
 Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base de la aplicación y la base interna de registro; el antiguo R08 (auditoría) pasa a formar parte de R07.
 
-| Req. | Qué cubre el MVP | Estado (22 dic) | Issue |
+| Req. | Qué cubre el MVP | Estado (31 dic) | Issue |
 |---|---|---|---|
 | R01 | Login y logout locales con usuario y contraseña, tres perfiles, y alta de usuarios y cambio de rol por el administrador | Hecho | #5, #12 |
 | R02 | Incidente vinculado al reportante y al analista asignado; estados con reapertura validados en el servidor | Hecho | #1 |
 | R03 | Consulta según el perfil y comentarios de texto | Hecho | #1, #2 |
-| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Hecho: subir y descargar, en la API y en la web. Borrar archivos queda fuera de esta versión | #22, #24 |
-| R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho (interfaz mínima) | #6, #2 |
+| R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Hecho: subir y descargar, en la API y en la web, y cifrados en el disco. Borrar archivos queda fuera de esta versión | #22, #24, #34 |
+| R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho. Diseño con Mantine, en modo claro y oscuro: [capturas](evidencias/capturas/diseno-final/) | #6, #2, #39 |
 | R06 | API REST con contrato documentado en [api.md](api.md) | Hecho | #5, #1 |
 | R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([modelo-bd.md](modelo-bd.md)) | Hecho | #4, #11 |
 
@@ -26,9 +26,20 @@ Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base
 | **Prueba** | `AdminAccessTest`, `AdminUserManagementTest` | `IncidentApiTest`: `employeeCannotReadOthersIncident`, `analystMustBeAssignee`, `comments` | `IncidentApiTest.comments`: la API guarda `<img src=x onerror=alert(1)>` como texto literal. En el navegador (31 dic, Chrome 159, Windows 11): empleado1 lo escribe en un comentario y analista1 lo abre; se lee como texto y no se ejecuta |
 | **Evidencia** | TDD: [red](evidencias/tdd/ciclo1-red.txt) → [green](evidencias/tdd/ciclo1-green.txt) → [refactor](evidencias/tdd/ciclo1-refactor.txt); ampliación: [red](evidencias/tdd/ciclo1b-admin-red.txt) → [green](evidencias/tdd/ciclo1b-admin-green.txt) → [refactor](evidencias/tdd/ciclo1b-admin-refactor.txt) | TDD: [red](evidencias/tdd/incidentes-permisos-red.txt) → [green](evidencias/tdd/incidentes-permisos-green.txt) → [refactor](evidencias/tdd/incidentes-permisos-refactor.txt); [captura 05](evidencias/capturas/hito-18dic/05-empleado2-solo-los-suyos.png): empleado2 no ve el incidente de empleado1 | [Captura](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png): analista1 ve el comentario como texto |
 
+## Control criptográfico
+
+| | |
+|---|---|
+| **Qué protege** | Los archivos de los incidentes guardados en el disco (almacén D3, flujos F2.C3 y F2.C8) |
+| **Propiedad** | Confidencialidad, y detectar si alguien los ha cambiado |
+| **Control** | AES-256-GCM con Spring Security Crypto, en `FileStorage`. La clave está en el `.env` y es distinta de la del JWT |
+| **Prueba** | `FileEncryptionTest` y `EvidenceApiTest`: `encryptedFileIsDownloadedAsOriginal`, `modifiedFileIsNotDownloaded` |
+| **Evidencia** | TDD: [red](evidencias/tdd/cifrado-archivos-red.txt) → [green](evidencias/tdd/cifrado-archivos-green.txt). No hizo falta refactor |
+| **Límite** | No protege si alguien consigue también la clave. Si la clave se pierde, los archivos no se pueden recuperar |
+
 ## Cambio en el DFD
 
-R07 separa los datos. **Pendiente de dibujar en el `.drawio`** (issue #3). En el DFD1 hay que añadir el almacén **D4 · Registro interno (base `incidenthub_log`)**, al otro lado de TB2, con flujos de solo escritura desde P2 (logins), P3 (cambios de estado y de cuentas) y P4 (subidas, descargas y rechazos), y un flujo de lectura hacia el administrador. En el DFD2, el mismo D4 recibe flujos de 2.1, 2.3, 2.4, 4.1, 4.3 y 4.4. Fichero editable: [dfd/Grup2_IncidentHub_DFD.drawio](dfd/Grup2_IncidentHub_DFD.drawio) (issue #3).
+R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro interno (base `incidenthub_log`)**, al otro lado de TB2. Aparece en los niveles 1 y 2, con los flujos que escriben en él y la lectura del administrador. También indica que los ficheros se guardan cifrados. Fichero editable: [dfd/Grup2_IncidentHub_DFD.drawio](dfd/Grup2_IncidentHub_DFD.drawio) (issue #3, PR #38).
 
 ## Estado de los hitos
 
@@ -37,22 +48,22 @@ R07 separa los datos. **Pendiente de dibujar en el `.drawio`** (issue #3). En el
 | 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
 | 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
 | 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Hecho el 22 dic, con el recorrido completo de los tres perfiles. Control elegido: cifrar los archivos guardados con AES-256-GCM (Spring Security Crypto) | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
-| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Pendiente | |
+| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Cifrado, segundo ciclo TDD, prueba de XSS, DFD y diseño de la web hechos el 31 dic. Falta la prueba en otra máquina Linux | [tdd/](evidencias/tdd/), [captura XSS](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), [diseño final](evidencias/capturas/diseno-final/) |
 | 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
 
 ## Reparto del 24 al 30 de diciembre
 
 | Integrante | Tareas |
 |---|---|
-| Sergi | Cifrado de los archivos con el segundo ciclo TDD, DFD (issue #3) y prueba en otra máquina Linux |
-| Jordi | Prueba de XSS en el navegador, cambios de nombre de ficheros, documentación final y release |
-| Por asignar | Diseño visual de la web con una librería de componentes, cuando estén terminadas las funcionalidades |
+| Sergi | Cifrado de los archivos con el segundo ciclo TDD y prueba en otra máquina Linux |
+| Jordi | Prueba de XSS en el navegador, diseño de la web con Mantine, DFD (issue #3, al principio era de Sergi), cambios de nombre de ficheros, documentación final y release |
 
 ## Desviaciones y riesgos
 
 | Tipo | Descripción | Tratamiento |
 |---|---|---|
 | Desviación | El hito del 11 dic se completó el 16 dic | Recuperado antes del hito del 18 |
+| Desviación | El cifrado, la prueba de XSS y el DFD se terminaron el 31 dic, un día tarde, y la release del 30 dic aún no está hecha | La release se hará antes de la entrega del 4 de enero |
 | Desviación | Los JWT se firman con Nimbus (incluido en Spring Security) y no con jjwt, como decía la AA1.1 | Decisión del equipo en [decisions.md](decisions.md) |
 | Desviación | Sin refresh token: solo un access token de 15 min | Aceptado: hay que volver a entrar cuando caduca |
 | Riesgo aceptado | Un cambio de rol no afecta al token que ya tiene el usuario; se aplica en su siguiente login | Como máximo 15 min, lo que dura el token |
@@ -62,6 +73,9 @@ R07 separa los datos. **Pendiente de dibujar en el `.drawio`** (issue #3). En el
 | Riesgo pendiente | El tipo de archivo se decide por sus primeros bytes: no detecta un PDF malicioso y no hay antivirus | Los archivos siempre se descargan, nunca se abren en el navegador |
 | Riesgo aceptado | No se pueden borrar archivos: uno subido por error se queda en el incidente | Fuera de esta versión |
 | Riesgo pendiente | No hay pruebas automáticas de la web en el repositorio | El recorrido se comprueba en el navegador y se guarda en capturas |
+| Riesgo aceptado | En el móvil, la tabla de incidentes se desplaza de lado | La aplicación se usa sobre todo en el ordenador |
 | Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
 | Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
-| Riesgo pendiente | Las pruebas del backend pasan en un contenedor Linux, pero aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes del 30 dic |
+| Riesgo pendiente | Las pruebas del backend pasan en un contenedor Linux, pero aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes de la entrega. Las 4 pruebas del cifrado solo se han pasado en Windows |
+| Riesgo aceptado | Los archivos subidos antes del cifrado no se pueden descargar | Solo había archivos de prueba en local |
+| Riesgo pendiente | Si alguien con acceso al disco intercambia dos archivos cifrados, no se detecta: el `sha256` se guarda, pero no se compara al descargar | Pendiente de decidir |
