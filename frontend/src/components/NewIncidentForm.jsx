@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { Alert, Button, FileInput, List, Paper, Select, Stack, Textarea, TextInput, Title } from '@mantine/core'
+import { IconPaperclip } from '@tabler/icons-react'
 import { checkFileSize, createIncident, uploadEvidence } from '../api/client.js'
 import { ACCEPTED_FILES, SEVERITY_LABEL } from './labels.js'
 
 const EMPTY = { title: '', description: '', affectedAsset: '', severity: 'MEDIUM' }
+const SEVERITY_OPTIONS = Object.entries(SEVERITY_LABEL).map(([value, label]) => ({ value, label }))
 
 /** CU1: el empleado reporta un incidente, con un archivo si quiere (R04). La validación definitiva la hace la API. */
 export default function NewIncidentForm({ onCreated }) {
@@ -39,27 +42,24 @@ export default function NewIncidentForm({ onCreated }) {
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
-      <h2>Reportar incidente</h2>
-      <label>Título
-        <input value={form.title} onChange={set('title')} maxLength={120} required />
-      </label>
-      <label>Activo afectado
-        <input value={form.affectedAsset} onChange={set('affectedAsset')} maxLength={120} required />
-      </label>
-      <label>Severidad
-        <select value={form.severity} onChange={set('severity')}>
-          {Object.entries(SEVERITY_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-      </label>
-      <label>Descripción
-        <textarea value={form.description} onChange={set('description')} maxLength={4000} rows={4} required />
-      </label>
-      <label>Archivo (opcional: PNG, JPEG o PDF, máximo 5 MB)
-        <input type="file" accept={ACCEPTED_FILES} onChange={(e) => setFile(e.target.files[0] ?? null)} />
-      </label>
-      {errors && <ul className="error" role="alert">{errors.map((m) => <li key={m}>{m}</li>)}</ul>}
-      <button type="submit" disabled={busy}>{busy ? 'Enviando…' : 'Reportar'}</button>
-    </form>
+    <Stack maw={640} className="appear">
+      <Title order={2}>Reportar incidente</Title>
+      <Paper component="form" onSubmit={handleSubmit} withBorder p="lg">
+        <Stack>
+          <TextInput label="Título" value={form.title} onChange={set('title')} maxLength={120} required />
+          <TextInput label="Activo afectado" description="Equipo, cuenta o servicio" value={form.affectedAsset}
+                     onChange={set('affectedAsset')} maxLength={120} required />
+          <Select label="Severidad" data={SEVERITY_OPTIONS} value={form.severity} allowDeselect={false}
+                  onChange={(severity) => setForm({ ...form, severity })} />
+          <Textarea label="Descripción" value={form.description} onChange={set('description')}
+                    maxLength={4000} minRows={4} autosize required />
+          <FileInput label="Archivo (opcional)" description="PNG, JPEG o PDF, máximo 5 MB" placeholder="Elegir archivo"
+                     leftSection={<IconPaperclip size={16} />} accept={ACCEPTED_FILES}
+                     value={file} onChange={setFile} clearable />
+          {errors && <Alert color="red"><List size="sm">{errors.map((m) => <List.Item key={m}>{m}</List.Item>)}</List></Alert>}
+          <Button type="submit" loading={busy}>Reportar</Button>
+        </Stack>
+      </Paper>
+    </Stack>
   )
 }
