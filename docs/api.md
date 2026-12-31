@@ -103,7 +103,7 @@ El nombre interno y la ruta en el servidor no aparecen en ninguna respuesta.
 
 ### `GET /api/incidents/{id}/evidences/{evidenceId}`
 - **200**: el contenido del archivo, con `Content-Disposition: attachment` para que el navegador lo descargue y no lo abra. Si la extensión del nombre no coincide con el tipo real, se añade la correcta (`foto.exe` se descarga como `foto.exe.png`). Se registra `EVIDENCE_DOWNLOAD` / `SUCCESS`.
-- **403**: igual que en la subida. **404**: el archivo no existe o es de otro incidente. Se registra `EVIDENCE_DOWNLOAD` / `FAILURE`.
+- **403**: igual que en la subida. **404**: el archivo no existe o es de otro incidente. **500**: el archivo guardado se ha modificado o no se puede descifrar. En estos dos últimos casos se registra `EVIDENCE_DOWNLOAD` / `FAILURE`.
 
 ## Administración (solo ADMIN)
 

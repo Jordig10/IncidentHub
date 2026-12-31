@@ -26,7 +26,7 @@ flowchart LR
 | `incidents` | `title`, `description`, `affected_asset`, `severity`, `status`, fechas | `reporter_id` → `users`; `assignee_id` → `users` (opcional); `status` y `severity` con `CHECK` |
 | `incident_status_history` | Cada cambio de estado: `from_status`, `to_status`, `changed_by`, `changed_at` | `incident_id` → `incidents`. `ih_app` solo puede insertar y leer |
 | `comments` | Texto (máx. 2000) de un incidente | `incident_id` → `incidents`; `author_id` → `users` |
-| `evidences` | Metadatos de ficheros (R04): `public_id` UUID, `stored_name`, `content_type`, `size_bytes`, `sha256` | El fichero se guarda fuera de la base, con nombre interno |
+| `evidences` | Metadatos de ficheros (R04): `public_id` UUID, `stored_name`, `content_type`, `size_bytes`, `sha256` | El fichero se guarda fuera de la base, cifrado y con nombre interno |
 
 Permisos de `ih_app`: solo DML (sin `CREATE`, `DROP` ni `ALTER`). El esquema lo crea el superusuario al iniciar el contenedor.
 

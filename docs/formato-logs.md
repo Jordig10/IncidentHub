@@ -33,7 +33,7 @@ Contraseñas (ni en claro ni con hash), tokens JWT, cabeceras `Authorization`, c
 | `INCIDENT_ASSIGN` | Un analista se asigna un incidente | `SUCCESS` | `INCIDENT` |
 | `INCIDENT_STATUS_CHANGE` | Cambio de estado | `SUCCESS` / `FAILURE` | `INCIDENT`, `detail` = `ORIGEN->DESTINO` |
 | `EVIDENCE_UPLOAD` | Subida de un archivo (R04) o archivo rechazado | `SUCCESS` / `FAILURE` | `EVIDENCE` si se guarda; `INCIDENT` si se rechaza, con el motivo en `detail`: `missing_or_empty`, `too_large`, `type_not_allowed` o `malformed` |
-| `EVIDENCE_DOWNLOAD` | Descarga de un archivo (R04) | `SUCCESS` / `FAILURE` | `EVIDENCE`; si falla, `detail` = `not_found` o `storage_error` |
+| `EVIDENCE_DOWNLOAD` | Descarga de un archivo (R04) | `SUCCESS` / `FAILURE` | `EVIDENCE`; si falla, `detail` = `not_found` o `storage_error` (el archivo no se puede leer o descifrar) |
 
 Mínimo exigido por el enunciado: un `LOGIN` con `FAILURE` y un `INCIDENT_STATUS_CHANGE`.
 
