@@ -18,6 +18,7 @@ Un **Empleado** reporta incidentes, un **Analista** los gestiona y un **Administ
 | Spring Boot / Spring Security / Hibernate | 4.1.3 / 7.1.3 / 7.4.15 |
 | PostgreSQL (imagen Docker) | 18.6-alpine |
 | Node.js / React / Vite | 24 LTS / 19.3 / 8.4 |
+| Mantine / iconos de Tabler (diseño de la web) | 9.9.3 / 3.65.0 |
 | Docker / Docker Compose | 29 / v5 |
 | Testcontainers | 2.0.5 |
 
@@ -76,11 +77,11 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 |---|---|---|---|---|
 | 1 | `sh db/tests/verify-permissions.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [r07-permisos-bd.txt](docs/evidencias/r07-permisos-bd.txt) |
 | 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 31 dic 2026: 63/63 en Windows 11 con JDK 25: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
-| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 22 dic 2026: sin errores en Windows 11 con Node.js 24 |
-| 4 | Recorrido en el navegador: el empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo consulta | R04 y R05 de principio a fin, con los tres perfiles y los errores de tipo y tamaño | Cada perfil ve solo sus acciones, el archivo se descarga idéntico y todo queda en el registro interno | 22 dic 2026: correcto en Chrome, Windows 11: [capturas](docs/evidencias/capturas/hito-23dic/) |
+| 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 31 dic 2026: sin errores en Windows 11 con Node.js 24 |
+| 4 | Recorrido en el navegador: el empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo consulta | R04 y R05 de principio a fin, con los tres perfiles y los errores de tipo y tamaño | Cada perfil ve solo sus acciones, el archivo se descarga idéntico y todo queda en el registro interno | 31 dic 2026, con el diseño final: correcto en Chrome 159, Windows 11: [capturas](docs/evidencias/capturas/diseno-final/) |
 | 5 | En el navegador, empleado1 comenta `<img src=x onerror=alert(1)>` y analista1 abre el incidente | E3: el texto del usuario no se ejecuta | Se lee como texto y no salta ninguna ventana | 31 dic 2026: correcto en Chrome 159, Windows 11: [captura](docs/evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), PR [#36](https://github.com/Jordig10/IncidentHub/pull/36) |
 
-Capturas de lo que ve y puede hacer cada perfil: [hito del 18 de diciembre](docs/evidencias/capturas/hito-18dic/) y [archivos, 23 de diciembre](docs/evidencias/capturas/hito-23dic/).
+Capturas de lo que ve y puede hacer cada perfil: [diseño final](docs/evidencias/capturas/diseno-final/). Con el diseño anterior: [hito del 18 de diciembre](docs/evidencias/capturas/hito-18dic/) y [archivos, 23 de diciembre](docs/evidencias/capturas/hito-23dic/).
 
 Ciclos TDD (cada paso es un commit distinto):
 

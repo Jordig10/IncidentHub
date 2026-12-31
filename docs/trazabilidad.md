@@ -10,7 +10,7 @@ Se mantienen los identificadores R01–R07 de la AA1.1. R07 se divide en la base
 | R02 | Incidente vinculado al reportante y al analista asignado; estados con reapertura validados en el servidor | Hecho | #1 |
 | R03 | Consulta según el perfil y comentarios de texto | Hecho | #1, #2 |
 | R04 | Subir y descargar un fichero vinculado al incidente, solo por la API y con permiso | Hecho: subir y descargar, en la API y en la web, y cifrados en el disco. Borrar archivos queda fuera de esta versión | #22, #24, #34 |
-| R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho (interfaz mínima) | #6, #2 |
+| R05 | SPA React separada en modelo (`src/api`), vistas (`src/components`) y controlador (`App`) | Hecho. Diseño con Mantine, en modo claro y oscuro: [capturas](evidencias/capturas/diseno-final/) | #6, #2, #39 |
 | R06 | API REST con contrato documentado en [api.md](api.md) | Hecho | #5, #1 |
 | R07 | Dos bases separadas con usuarios SQL de mínimo privilegio ([modelo-bd.md](modelo-bd.md)) | Hecho | #4, #11 |
 
@@ -48,7 +48,7 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 | 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [r07-permisos-bd.txt](evidencias/r07-permisos-bd.txt), [hito-11dic-e2e.txt](evidencias/hito-11dic-e2e.txt), [formato-logs.md](formato-logs.md) |
 | 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
 | 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Hecho el 22 dic, con el recorrido completo de los tres perfiles. Control elegido: cifrar los archivos guardados con AES-256-GCM (Spring Security Crypto) | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
-| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Cifrado, segundo ciclo TDD, prueba de XSS y DFD hechos el 31 dic. Falta la prueba en otra máquina Linux | [tdd/](evidencias/tdd/), [captura XSS](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png) |
+| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Cifrado, segundo ciclo TDD, prueba de XSS, DFD y diseño de la web hechos el 31 dic. Falta la prueba en otra máquina Linux | [tdd/](evidencias/tdd/), [captura XSS](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), [diseño final](evidencias/capturas/diseno-final/) |
 | 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
 
 ## Reparto del 24 al 30 de diciembre
@@ -56,8 +56,7 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 | Integrante | Tareas |
 |---|---|
 | Sergi | Cifrado de los archivos con el segundo ciclo TDD y prueba en otra máquina Linux |
-| Jordi | Prueba de XSS en el navegador, DFD (issue #3, al principio era de Sergi), cambios de nombre de ficheros, documentación final y release |
-| Por asignar | Diseño visual de la web con una librería de componentes, cuando estén terminadas las funcionalidades |
+| Jordi | Prueba de XSS en el navegador, diseño de la web con Mantine, DFD (issue #3, al principio era de Sergi), cambios de nombre de ficheros, documentación final y release |
 
 ## Desviaciones y riesgos
 
@@ -74,6 +73,7 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 | Riesgo pendiente | El tipo de archivo se decide por sus primeros bytes: no detecta un PDF malicioso y no hay antivirus | Los archivos siempre se descargan, nunca se abren en el navegador |
 | Riesgo aceptado | No se pueden borrar archivos: uno subido por error se queda en el incidente | Fuera de esta versión |
 | Riesgo pendiente | No hay pruebas automáticas de la web en el repositorio | El recorrido se comprueba en el navegador y se guarda en capturas |
+| Riesgo aceptado | En el móvil, la tabla de incidentes se desplaza de lado | La aplicación se usa sobre todo en el ordenador |
 | Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
 | Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
 | Riesgo pendiente | Las pruebas del backend pasan en un contenedor Linux, pero aún no se han ejecutado en una máquina Linux distinta | Debe hacerlo otro integrante antes de la entrega. Las 4 pruebas del cifrado solo se han pasado en Windows |
