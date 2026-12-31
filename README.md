@@ -42,7 +42,11 @@ cp .env.example .env
 sed -i "s|^POSTGRES_SUPERUSER_PASSWORD=.*|POSTGRES_SUPERUSER_PASSWORD=$(openssl rand -hex 16)|; \
         s|^APP_DB_PASSWORD=.*|APP_DB_PASSWORD=$(openssl rand -hex 16)|; \
         s|^LOG_DB_PASSWORD=.*|LOG_DB_PASSWORD=$(openssl rand -hex 16)|; \
-        s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|" .env
+        s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|; \
+        s|^STORAGE_KEY=.*|STORAGE_KEY=$(openssl rand -base64 32)|" .env
+
+# Si ya tenías un .env de antes, añade solo la clave de los archivos:
+#   printf '\nSTORAGE_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
 
 # 2. Crear las dos bases, sus usuarios SQL y cargar los datos ficticios
 docker compose up -d
