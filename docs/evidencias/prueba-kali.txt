@@ -1,0 +1,47 @@
+# Resumen de la salida: se han quitado las descargas de Maven y los mensajes internos de las pruebas.
+# Hecha por Jordi en una máquina virtual con Kali Linux, desde un clon de la rama release.
+
+vie 01 ene 2027 22:08:34 CET
+PRETTY_NAME="Kali GNU/Linux Rolling"
+openjdk version "25.0.5.1" 2026-11-17
+OpenJDK Runtime Environment (build 25.0.5.1+2-1-Debian)
+OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-Debian, mixed mode, sharing)
+0c366f6 Merge pull request #46 from Jordig10/develop
+OK   (permitido) ih_app lee usuarios de su base
+OK   (denegado)  ih_app NO puede conectarse a la base interna
+OK   (denegado)  ih_app NO puede crear tablas (sin DDL)
+OK   (denegado)  ih_app NO puede borrar el historial
+OK   (denegado)  ih_log NO puede conectarse a la base de la app
+OK   (permitido) ih_log lee el registro
+OK   (denegado)  ih_log NO puede modificar eventos
+OK   (denegado)  ih_log NO puede borrar eventos
+Fallos: 0
+[INFO] Running com.incidenthub.incidenthub.incident.FileTypeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.115 s -- in com.incidenthub.incidenthub.incident.FileTypeTest
+[INFO] Running com.incidenthub.incidenthub.incident.IncidentStatusTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest
+[INFO] Running com.incidenthub.incidenthub.incident.FileStorageTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.105 s -- in com.incidenthub.incidenthub.incident.FileStorageTest
+[INFO] Running com.incidenthub.incidenthub.incident.FileEncryptionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.544 s -- in com.incidenthub.incidenthub.incident.FileEncryptionTest
+[INFO] Running com.incidenthub.incidenthub.incident.EvidenceApiTest
+  Operating System: Kali GNU/Linux Rolling
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.20 s -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+[INFO] Running com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.749 s -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+[INFO] Running com.incidenthub.incidenthub.incident.EvidenceServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.397 s -- in com.incidenthub.incidenthub.incident.EvidenceServiceTest
+[INFO] Running com.incidenthub.incidenthub.incident.IncidentApiTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.22 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+[INFO] Running com.incidenthub.incidenthub.IncidenthubApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+[INFO] Running com.incidenthub.incidenthub.auth.AuthControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.358 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+[INFO] Running com.incidenthub.incidenthub.admin.AdminAccessTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.365 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+[INFO] Running com.incidenthub.incidenthub.admin.AdminUserManagementTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.280 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+[INFO] Tests run: 63, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:08 min
+[INFO] Finished at: 2027-01-01T22:09:46+01:00

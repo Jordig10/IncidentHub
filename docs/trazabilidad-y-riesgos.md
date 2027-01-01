@@ -48,22 +48,22 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 | 11 dic | Dos bases, formato de logs y una pantalla React que lee un dato de la base por la API | Hecho el 16 dic | [permisos-bases-de-datos.txt](evidencias/permisos-bases-de-datos.txt), [recorrido-11dic.txt](evidencias/recorrido-11dic.txt), [bases-de-datos.md](bases-de-datos.md) |
 | 18 dic | Recorridos con los tres perfiles, permisos en el servidor y primer ciclo TDD | Hecho el 17 dic | [capturas](evidencias/capturas/hito-18dic/), [tdd/](evidencias/tdd/) |
 | 19–23 dic | Fichero adjunto (R04), operación registrada y elección del control criptográfico | Hecho el 22 dic, con el recorrido completo de los tres perfiles. Control elegido: cifrar los archivos guardados con AES-256-GCM (Spring Security Crypto) | [pruebas](evidencias/tdd/archivos-incidente-green.txt), [capturas](evidencias/capturas/hito-23dic/) |
-| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Cifrado, segundo ciclo TDD, prueba de XSS, DFD y diseño de la web hechos el 31 dic. Falta la prueba en otra máquina Linux | [tdd/](evidencias/tdd/), [captura XSS](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), [diseño final](evidencias/capturas/diseno-final/) |
-| 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Pendiente | |
+| 24–30 dic | Control criptográfico, segundo ciclo TDD, pruebas y documentación | Cifrado, segundo ciclo TDD, prueba de XSS, DFD y diseño de la web hechos el 31 dic | [tdd/](evidencias/tdd/), [captura XSS](evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), [diseño final](evidencias/capturas/diseno-final/) |
+| 30 dic | Rama release, build en `build/` y tag `v1.0.0-aa1.2`, verificada desde un clon limpio en Linux | Hecho el 1 ene. La build arranca y pasan las 63 pruebas en una máquina virtual con Kali (commit `0c366f6`). Después solo cambió la documentación. Sergi también la ha probado y funciona, sin guardar la salida | [prueba-kali.txt](evidencias/prueba-kali.txt), [captura](evidencias/capturas/prueba-kali/build-arrancada.png) |
 
 ## Reparto del 24 al 30 de diciembre
 
 | Integrante | Tareas |
 |---|---|
-| Sergi | Cifrado de los archivos con el segundo ciclo TDD y prueba en otra máquina Linux |
-| Jordi | Prueba de XSS en el navegador, diseño de la web con Mantine, DFD (issue #3, al principio era de Sergi), cambios de nombre de ficheros, documentación final y release |
+| Sergi | Cifrado de los archivos con el segundo ciclo TDD |
+| Jordi | Prueba de XSS en el navegador, diseño de la web con Mantine, DFD (issue #3, al principio era de Sergi), cambios de nombre de ficheros, documentación final, prueba en otra máquina Linux (al principio era de Sergi) y release |
 
 ## Desviaciones y riesgos
 
 | Tipo | Descripción | Tratamiento |
 |---|---|---|
 | Desviación | El hito del 11 dic se completó el 16 dic | Recuperado antes del hito del 18 |
-| Desviación | El cifrado, la prueba de XSS y el DFD se terminaron el 31 dic, un día tarde, y la release del 30 dic aún no está hecha | La release se hará antes de la entrega del 4 de enero |
+| Desviación | El cifrado, la prueba de XSS y el DFD se terminaron el 31 dic, un día tarde, y la release del 30 dic se cerró el 1 ene | Terminado antes de la entrega del 4 de enero |
 | Desviación | Los JWT se firman con Nimbus (incluido en Spring Security) y no con jjwt, como decía la AA1.1 | Decisión del equipo en [decisions.md](decisions.md) |
 | Desviación | Sin refresh token: solo un access token de 15 min | Aceptado: hay que volver a entrar cuando caduca |
 | Riesgo aceptado | Un cambio de rol no afecta al token que ya tiene el usuario; se aplica en su siguiente login | Como máximo 15 min, lo que dura el token |
@@ -76,6 +76,5 @@ R07 separa los datos, así que el DFD tiene un almacén nuevo: **D4 · Registro 
 | Riesgo aceptado | En el móvil, la tabla de incidentes se desplaza de lado | La aplicación se usa sobre todo en el ordenador |
 | Riesgo pendiente | Sin HTTPS en local | El despliegue con proxy HTTPS queda para la AA1.3 |
 | Riesgo pendiente | Sin límite de intentos en el login (fuerza bruta) | Pendiente de decidir |
-| Riesgo pendiente | Las pruebas y la build funcionan en Ubuntu (WSL) ([evidencia](evidencias/arranque-build-ubuntu.txt)), pero aún no se han probado en una máquina Linux distinta | Debe hacerlo otro integrante antes de la entrega |
 | Riesgo aceptado | Los archivos subidos antes del cifrado no se pueden descargar | Solo había archivos de prueba en local |
 | Riesgo pendiente | Si alguien con acceso al disco intercambia dos archivos cifrados, no se detecta: el `sha256` se guarda, pero no se compara al descargar | Pendiente de decidir |
