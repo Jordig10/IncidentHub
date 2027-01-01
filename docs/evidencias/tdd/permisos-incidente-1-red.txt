@@ -1,0 +1,10 @@
+# TDD ciclo 1 (permisos sobre el incidente) - RED - 2026-12-17T17:35:07+01:00
+# Orden: cd backend/incidenthub && ./mvnw test -Dtest=IncidentApiTest
+# Esperado: FALLA (hoy un incidente ajeno responde 404 y el analista cambia estados sin tenerlo asignado)
+Tests run: 15, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 26.04 s <<< FAILURE! -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+com.incidenthub.incidenthub.incident.IncidentApiTest.analystMustBeAssignee -- Time elapsed: 1.096 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<200>
+com.incidenthub.incidenthub.incident.IncidentApiTest.comments -- Time elapsed: 1.153 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+com.incidenthub.incidenthub.incident.IncidentApiTest.employeeCannotReadOthersIncident -- Time elapsed: 1.077 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>

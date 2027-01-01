@@ -1,0 +1,5 @@
+# Los scripts que se ejecutan en Linux/contenedores deben tener finales de línea LF
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.yml  text eol=lf
+.env.example text eol=lf

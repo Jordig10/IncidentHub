@@ -1,0 +1,20 @@
+# TDD ciclo 1 - RED - 2026-12-16T20:18:06+01:00
+# Orden: cd backend/incidenthub && ./mvnw test -Dtest=AdminAccessTest
+# Esperado: FALLA (el endpoint /api/admin/* aún no existe)
+Tests run: 5, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 10.37 s <<< FAILURE! -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+com.incidenthub.incidenthub.admin.AdminAccessTest.adminCanListUsers -- Time elapsed: 1.194 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+com.incidenthub.incidenthub.admin.AdminAccessTest.employeeIsForbiddenAndAudited -- Time elapsed: 0.275 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+com.incidenthub.incidenthub.admin.AdminAccessTest.analystIsForbidden -- Time elapsed: 0.270 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+com.incidenthub.incidenthub.admin.AdminAccessTest.auditLogOnlyForAdmin -- Time elapsed: 0.275 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)

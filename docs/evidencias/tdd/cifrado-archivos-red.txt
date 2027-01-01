@@ -1,0 +1,39 @@
+# TDD cifrado de los archivos (R04) - RED - 2026-12-31T11:02:14+01:00
+# Dos grupos a la vez: 25 + 38 = 63 pruebas (59 anteriores + 4 nuevas)
+# Esperado: FALLAN solo las 4 nuevas (los archivos todavía se guardan sin cifrar)
+
+# Orden: cd backend/incidenthub && ./mvnw -o test -Dtest='Evidence*Test,File*Test'
+Tests run: 14, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 30.10 s <<< FAILURE! -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+com.incidenthub.incidenthub.incident.EvidenceApiTest.encryptedFileIsDownloadedAsOriginal -- Time elapsed: 1.295 s <<< FAILURE!
+java.lang.AssertionError: 
+[contenido en el disco] 
+Expecting actual:
+com.incidenthub.incidenthub.incident.EvidenceApiTest.modifiedFileIsNotDownloaded -- Time elapsed: 1.278 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<500> but was:<200>
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.428 s -- in com.incidenthub.incidenthub.incident.EvidenceServiceTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.195 s -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.041 s <<< FAILURE! -- in com.incidenthub.incidenthub.incident.FileEncryptionTest
+com.incidenthub.incidenthub.incident.FileEncryptionTest.fileOnDiskIsEncrypted -- Time elapsed: 0.029 s <<< FAILURE!
+java.lang.AssertionError: 
+Expecting actual:
+com.incidenthub.incidenthub.incident.FileEncryptionTest.anotherKeyCannotRead -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: 
+[leer con otra clave tiene que fallar] 
+Expecting actual not to be null
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.incidenthub.incidenthub.incident.FileStorageTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.incidenthub.incidenthub.incident.FileTypeTest
+Expecting actual:
+Expecting actual not to be null
+Expecting actual:
+Tests run: 25, Failures: 4, Errors: 0, Skipped: 0
+BUILD FAILURE
+
+# Orden: cd backend/incidenthub && ./mvnw -o test -Dtest='!Evidence*Test,!File*Test'
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.59 s -- in com.incidenthub.incidenthub.admin.AdminAccessTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.938 s -- in com.incidenthub.incidenthub.admin.AdminUserManagementTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.647 s -- in com.incidenthub.incidenthub.auth.AuthControllerTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.35 s -- in com.incidenthub.incidenthub.incident.IncidentApiTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.incidenthub.incidenthub.incident.IncidentStatusTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.incidenthub.incidenthub.IncidenthubApplicationTests
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS

@@ -1,0 +1,23 @@
+# Evidencia hito 11 dic: React (proxy Vite :5173) -> API Spring Boot :8080 -> PostgreSQL. Fecha: 2026-12-16T20:33:55+01:00
+
+## 1. Login fallido (debe dar 401 y registrarse en la base interna)
+{"timestamp":"2026-12-16T19:33:56.575346900Z","status":401,"error":"Unauthorized","message":"Usuario o contraseña incorrectos","requestId":"4f9b02cf-05fe-4434-a18f-5a500ad99d75","fieldErrors":null}  -> HTTP 401
+
+## 2. Login correcto de cada perfil y GET /api/me (dato leído de incidenthub_app)
+empleado1 /api/me: {"id":1,"username":"empleado1","fullName":"Eva Empleada","role":"EMPLOYEE","enabled":true}
+empleado1 /api/admin/users -> HTTP 403
+analista1 /api/me: {"id":3,"username":"analista1","fullName":"Ana Analista","role":"ANALYST","enabled":true}
+analista1 /api/admin/users -> HTTP 403
+admin1 /api/me: {"id":4,"username":"admin1","fullName":"Adrià Admin","role":"ADMIN","enabled":true}
+admin1 /api/admin/users -> HTTP 200
+
+## 3. Registro interno visto por el administrador (últimos 5 eventos)
+[{"id":6,"occurredAt":"2026-12-16T19:33:57.969887Z","action":"LOGIN","outcome":"SUCCESS","requestId":"3aba921b-e52e-4ee7-8830-98f02f977bb5","actorId":4,"resourceType":"USER","resourceId":"4","detail":null
+,{"id":5,"occurredAt":"2026-12-16T19:33:57.623708Z","action":"ACCESS_DENIED","outcome":"DENIED","requestId":"0dd934bf-2762-475b-a01f-f41d815db34f","actorId":3,"resourceType":null,"resourceId":null,"detail":"GET /api/admin/users"
+,{"id":4,"occurredAt":"2026-12-16T19:33:57.530161Z","action":"LOGIN","outcome":"SUCCESS","requestId":"9a02377e-5120-4759-8f2c-b8f1ffd57cbe","actorId":3,"resourceType":"USER","resourceId":"3","detail":null
+,{"id":3,"occurredAt":"2026-12-16T19:33:57.167156Z","action":"ACCESS_DENIED","outcome":"DENIED","requestId":"3aaf5310-03ae-4e2e-ae3e-a766af97aac1","actorId":1,"resourceType":null,"resourceId":null,"detail":"GET /api/admin/users"
+,{"id":2,"occurredAt":"2026-12-16T19:33:57.02069Z","action":"LOGIN","outcome":"SUCCESS","requestId":"cc04f785-7c1a-4b64-ac2b-e85b52443b42","actorId":1,"resourceType":"USER","resourceId":"1","detail":null
+
+## 4. Logout y reutilización del token
+logout -> HTTP 204
+/api/me con token cerrado -> HTTP 401

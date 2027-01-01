@@ -1,0 +1,33 @@
+# TDD archivos de un incidente (R04) - RED - 2026-12-22T17:26:12+01:00
+# Orden: cd backend/incidenthub && ./mvnw test -Dtest='Evidence*Test'
+# Esperado: FALLA (la API de archivos todavía no existe)
+Tests run: 12, Failures: 11, Errors: 0, Skipped: 0, Time elapsed: 22.94 s <<< FAILURE! -- in com.incidenthub.incidenthub.incident.EvidenceApiTest
+com.incidenthub.incidenthub.incident.EvidenceApiTest.uploadForbidden -- Time elapsed: 2.178 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.downloadFixesExtension -- Time elapsed: 1.074 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.incidentListsEvidences -- Time elapsed: 1.084 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.missingOrEmptyFile -- Time elapsed: 1.069 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.ownerUploads -- Time elapsed: 1.076 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.downloadForbidden -- Time elapsed: 1.108 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.typeNotAllowed -- Time elapsed: 1.084 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<415> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.pathInNameIsRemoved -- Time elapsed: 1.093 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.download -- Time elapsed: 1.078 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.evidenceOfAnotherIncident -- Time elapsed: 1.067 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+com.incidenthub.incidenthub.incident.EvidenceApiTest.analystUploadsJpegAndPdf -- Time elapsed: 1.068 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<404>
+Tests run: 3, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 5.198 s <<< FAILURE! -- in com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest
+com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest.exactlyMaxIsAccepted -- Time elapsed: 1.489 s <<< ERROR!
+org.springframework.web.client.ResourceAccessException: I/O error on POST request for "http://localhost:30400/api/incidents/1/evidences": chunked transfer encoding, state: READING_LENGTH
+com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest.permissionIsCheckedBeforeSize -- Time elapsed: 1.299 s <<< ERROR!
+org.springframework.web.client.ResourceAccessException: I/O error on POST request for "http://localhost:30400/api/incidents/1/evidences": chunked transfer encoding, state: READING_LENGTH
+com.incidenthub.incidenthub.incident.EvidenceSizeLimitTest.tooLargeIsRejected -- Time elapsed: 1.277 s <<< ERROR!
+org.springframework.web.client.ResourceAccessException: I/O error on POST request for "http://localhost:30400/api/incidents/1/evidences": chunked transfer encoding, state: READING_LENGTH
