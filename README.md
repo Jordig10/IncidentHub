@@ -61,6 +61,15 @@ curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
+En Kali, los paquetes de Docker y Node.js cambian:
+
+```bash
+sudo apt update
+sudo apt install -y git curl openssl openjdk-25-jdk-headless docker.io docker-compose nodejs npm
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER            # después, reinicia
+```
+
 ### 2. Descargar y configurar (solo la primera vez)
 
 La aplicación compilada está en `build/`, solo en la rama `release`. El repositorio es privado: hace falta una cuenta con acceso.
@@ -145,8 +154,8 @@ rm -rf build/frontend && cp -r frontend/dist build/frontend
 
 | # | Orden | Qué prueba | Resultado esperado | Resultado obtenido |
 |---|---|---|---|---|
-| 1 | `sh db/tests/comprobar-permisos.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [permisos-bases-de-datos.txt](docs/evidencias/permisos-bases-de-datos.txt) |
-| 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 31 dic 2026: 63/63 en Ubuntu (WSL): [arranque-build-ubuntu.txt](docs/evidencias/arranque-build-ubuntu.txt), y en Windows 11: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
+| 1 | `sh db/tests/comprobar-permisos.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [permisos-bases-de-datos.txt](docs/evidencias/permisos-bases-de-datos.txt), y el 1 ene 2027 en una máquina virtual con Kali: [prueba-kali.txt](docs/evidencias/prueba-kali.txt) |
+| 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 1 ene 2027: 63/63 en una máquina virtual con Kali, desde un clon de `release`: [prueba-kali.txt](docs/evidencias/prueba-kali.txt) y [build arrancada](docs/evidencias/capturas/prueba-kali/build-arrancada.png). 31 dic 2026: 63/63 en Ubuntu (WSL): [arranque-build-ubuntu.txt](docs/evidencias/arranque-build-ubuntu.txt), y en Windows 11: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
 | 3 | `cd frontend && npm ci && npm run lint && npm run build` | El frontend React compila y pasa el análisis de código | Sin errores | 31 dic 2026: sin errores en Linux y en Windows 11, con Node.js 24 |
 | 4 | Recorrido en el navegador: el empleado crea un incidente con un archivo, el analista lo descarga y cambia el estado, y el administrador lo consulta | R04 y R05 de principio a fin, con los tres perfiles y los errores de tipo y tamaño | Cada perfil ve solo sus acciones, el archivo se descarga idéntico y todo queda en el registro interno | 31 dic 2026, con el diseño final: correcto en Chrome 159, Windows 11: [capturas](docs/evidencias/capturas/diseno-final/) |
 | 5 | En el navegador, empleado1 comenta `<img src=x onerror=alert(1)>` y analista1 abre el incidente | E3: el texto del usuario no se ejecuta | Se lee como texto y no salta ninguna ventana | 31 dic 2026: correcto en Chrome 159, Windows 11: [captura](docs/evidencias/capturas/prueba-xss/comentario-se-ve-como-texto.png), PR [#36](https://github.com/Jordig10/IncidentHub/pull/36) |

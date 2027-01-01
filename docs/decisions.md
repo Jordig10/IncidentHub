@@ -395,8 +395,25 @@ ENTREGABLES
 
 ---
 
+## Propuestas aceptadas, cambiadas y descartadas
+
+| Propuesta | De quién | Qué hicimos | Por qué |
+|---|---|---|---|
+| Cifrar con Spring Security Crypto | IA | Aceptada | No añade librerías y detecta cambios |
+| Google Tink o solo un HMAC | IA, como alternativas | Descartadas | Una librería más; el HMAC no oculta el contenido |
+| Mantener Nimbus en lugar de jjwt | IA | Aceptada | Evita tener dos librerías de JWT |
+| Responder 404 a un incidente ajeno | IA | Cambiada a 403 | Lo pedimos en el prompt, y el intento queda registrado |
+| Hacer a mano la prueba de XSS | Equipo | Cambiada | La hizo la IA, con las capturas |
+| Tarjetas de resumen que crecen con el cursor | Equipo | Cambiada | La IA propuso que además filtraran la lista, para que sirvieran de algo |
+| Foto de perfil | Equipo | Descartada | Obligaba a cambiar la base de datos y validar otra subida justo antes de entregar |
+| Buscador global y gráficos | IA (ejemplos del navegador) | Descartada | El enunciado no los pide |
+| Documento aparte sobre el uso de la IA | IA | Descartada | Preferimos explicarlo aquí |
+
+---
+
 ## Cómo hemos usado la IA
 
 - **Herramientas:** Claude Code para el proyecto, y Claude en el navegador para recomendaciones sobre que librerias usar.
 - **Nosotros:** escribimos los prompts, elegimos entre las opciones y pedimos cambios al ver el resultado.
 - **Claude Code:** escribió el código, las pruebas y la documentación. También hizo los commits, las issues y las PR, porque se lo pedimos.
+- **Conversaciones:** fragmentos de los chats en [conversaciones-con-la-ia.md](evidencias/conversaciones-con-la-ia.md), y una [captura de la comparación de librerías](evidencias/capturas/uso-de-la-ia/comparacion-de-librerias.png) en Claude del navegador.
