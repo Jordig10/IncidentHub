@@ -263,7 +263,6 @@ REQUERIMIENTOS
 1. Compara lo que pide el enunciado con lo que tenemos y dinos en una lista corta qué falta.
 2. Actualiza el README.md y los documentos de docs/ solo donde haga falta: cifrado, DFD, pruebas, estado de las etapas, retrasos y riesgos.
 3. En docs/decisions.md, ayúdanos a completar las decisiones más importantes con el contexto, las alternativas, por qué la elegimos, cómo lo comprobamos y un límite. Pregúntanos lo que no sepas.
-4. Añade un apartado corto sobre cómo hemos usado la IA. Tiene que decir qué propuestas aceptamos, cambiamos o descartamos, y dejar sitio para nuestras capturas.
 
 LIMITACIONES
 - No toques el código.
@@ -275,3 +274,129 @@ ENTREGABLES
 - La lista de lo que falta.
 - La documentación actualizada.
 ```
+
+### Decisiones del equipo durante esta etapa
+
+- El segundo ciclo TDD fue el del cifrado, parando después de Red y de Green para revisar.
+- La prueba de XSS y sus capturas las hizo la IA, en lugar de seguir nosotros los pasos a mano.
+- Cambiamos el DFD por la versión actualizada, que hicimos con Claude en el navegador.
+- Pusimos nombres más claros a los ficheros y juntamos los dos documentos de las bases de datos.
+
+---
+
+## 31 de diciembre: diseño de la web y release
+
+### Prompt del diseño
+
+```text
+CONTEXTO
+Ya están todas las funcionalidades. Antes de la release queremos hacer la parte visual de la web con una librería de componentes. Claude en el navegador nos ha dado varias opciones con capturas, y nos quedamos con Mantine.
+
+REQUERIMIENTOS
+1. Usa Mantine, con modo claro y modo oscuro.
+2. Dale dinamismo: que las cosas aparezcan poco a poco al entrar y al cambiar de pestaña, no de golpe.
+3. Decora algo más la pantalla de inicio de sesión.
+4. En el botón de modo claro y oscuro, que crezca un poco al pasar el cursor y que el cambio sea más dinámico.
+5. En la pestaña de incidentes:
+   - Que el incidente crezca un poco al pasar el cursor, para ver en cuál estás. Sin subrayar el título.
+   - Que también crezcan las etiquetas de abiertos, sin asignar, en investigación y cerrados, y el botón de reportar incidente.
+   - Que al filtrar con esas etiquetas la lista vuelva a aparecer, como al cambiar de pestaña.
+   - Que el buscador y el filtro de estados marquen el borde en azul al pasar el cursor.
+   - Que cada estado de la lista crezca un poco y se resalte en azul.
+   - Que al quitar el filtro con la cruz se quite también el borde azul, y que la cruz destaque.
+6. En cerrar sesión, que el botón se ponga azul o rojo y crezca un poco, y que avise antes de salir.
+7. En el perfil, muestra más información de la cuenta y que también destaque con el cursor.
+8. Cambia el icono de la pestaña del navegador.
+
+LIMITACIONES
+- Es un gestor de incidentes: que no quede recargado.
+- La foto de perfil es un extra. Dinos si vale la pena.
+- Si algo de lo que pedimos no es útil, dínoslo.
+
+ENTREGABLES
+- La web con el diseño nuevo.
+- Las decisiones que vamos tomando, apuntadas.
+```
+
+### Prompt de la release
+
+```text
+CONTEXTO
+Todo está en develop y queremos cerrar la versión. La rama release ya existe, pero le faltan los últimos cambios.
+
+REQUERIMIENTOS
+1. Comprueba que pasan todas las pruebas y que la web compila.
+2. Danos los comandos para pasar develop a release.
+3. Genera la build del backend y de la web en build/.
+4. Busca la forma más simple de arrancar esa build en Linux y explícanosla antes de hacerla.
+5. Escribe en el README.md los comandos desde clonar el proyecto hasta arrancarlo y pasar las pruebas.
+6. Cuando Sergi lo haya probado en otra máquina Linux, danos los pasos para crear la etiqueta v1.0.0-aa1.2, publicar la release y pasarla a main y develop.
+
+LIMITACIONES
+- No añadas nada nuevo, solo arregla lo que no deje arrancar.
+- Comprueba que no se sube el .env ni nada de storage/.
+- No crees la etiqueta ni publiques nada, lo hacemos nosotros.
+
+ENTREGABLES
+- La build en build/.
+- El README.md con los comandos.
+- Los pasos para publicar la release.
+```
+
+### Decisiones del equipo durante esta etapa
+
+- El diseño lo dejamos para el final, cuando ya funcionaba todo.
+- La etiqueta `v1.0.0-aa1.2` la crea la IA. El prompt decía que lo haríamos nosotros, pero lo cambiamos después.
+- La etiqueta se crea cuando este documento esté completo y la release probada en otra máquina Linux.
+
+---
+
+## Decisiones principales
+
+### Cifrar los archivos de los incidentes
+
+- **Contexto:** los archivos se guardaban sin cifrar en `storage/`. Pueden tener datos sensibles, como capturas de correos o informes, y cualquiera con acceso al disco podía leerlos.
+- **Alternativas:** AES-256-GCM con Spring Security Crypto, Google Tink o solo un HMAC.
+- **Criterio:** el HMAC detecta cambios, pero no oculta el contenido. Tink ayuda a cambiar de clave, pero es otra librería. Spring Security Crypto oculta el contenido, detecta cambios y ya la teníamos.
+- **Verificación:** ciclo TDD con `FileEncryptionTest` y `EvidenceApiTest` ([red](evidencias/tdd/cifrado-archivos-red.txt), [green](evidencias/tdd/cifrado-archivos-green.txt)), PR #37.
+- **Límite:** si roban también la clave del `.env`, los archivos se pueden leer. Si la clave se pierde, no se recuperan. Tampoco se detecta si alguien intercambia dos archivos cifrados.
+
+### Nimbus en lugar de jjwt
+
+- **Contexto:** en la AA1.1 y en el prompt del 18 de diciembre pedíamos jjwt, pero el login ya funcionaba con Nimbus.
+- **Alternativas:** mantener Nimbus o cambiar a jjwt.
+- **Criterio:** Nimbus viene con Spring Security y ya tenía pruebas. Con jjwt tendríamos dos librerías para lo mismo.
+- **Verificación:** `AuthControllerTest` prueba el inicio y el cierre de sesión.
+- **Límite:** un token robado sirve hasta que caduca, 15 minutos como máximo. Los tokens anulados al cerrar sesión se olvidan si se reinicia el servidor.
+
+### Responder 403 a un incidente ajeno
+
+- **Contexto:** la API respondía 404 cuando un empleado pedía el incidente de otro. En el prompt del 18 de diciembre pedimos que fuera un 403.
+- **Alternativas:** 404, que no dice si el incidente existe, o 403, que dice que no hay permiso.
+- **Criterio:** el 403 dice lo que pasa de verdad, y el intento queda en el registro interno como `ACCESS_DENIED`.
+- **Verificación:** `IncidentApiTest.employeeCannotReadOthersIncident`.
+- **Límite:** quien pruebe números puede saber qué incidentes existen, aunque no ve su contenido.
+
+### Dos bases en un solo contenedor
+
+- **Contexto:** el enunciado pide separar los datos de la aplicación y el registro interno.
+- **Alternativas:** un contenedor para cada base, o uno con las dos y un usuario SQL para cada una.
+- **Criterio:** un contenedor es más fácil de arrancar, y los permisos siguen separados: el usuario de la aplicación no entra en el registro, y el del registro solo puede añadir y leer.
+- **Verificación:** `db/tests/comprobar-permisos.sh`, con 8 comprobaciones y 0 fallos.
+- **Límite:** comparten servidor. Si cae, caen las dos, y su administrador puede entrar en ambas.
+
+### Mantine para el diseño
+
+- **Contexto:** la web funcionaba, pero con un diseño mínimo.
+- **Alternativas:** Mantine, MUI, Ant Design y shadcn/ui. Las comparamos con capturas hechas con Claude en el navegador.
+- **Criterio:** nos gustó cómo quedaba, y trae hechas piezas que necesitábamos: modo claro y oscuro, pasos del estado, historial y zona para arrastrar archivos.
+- **Verificación:** recorrido en Chrome con los tres perfiles y otra vez la prueba de XSS ([capturas](evidencias/capturas/diseno-final/)), PR #40.
+- **Límite:** son más dependencias que mantener, y en el móvil la tabla se desplaza de lado.
+
+---
+
+## Cómo hemos usado la IA
+
+- **Herramientas:** Claude Code para el proyecto, y Claude en el navegador para recomendaciones sobre que librerias usar.
+- **Nosotros:** escribimos los prompts, elegimos entre las opciones y pedimos cambios al ver el resultado.
+- **Claude Code:** escribió el código, las pruebas y la documentación. También hizo los commits, las issues y las PR, porque se lo pedimos.
