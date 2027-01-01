@@ -33,66 +33,104 @@ db/tests              Prueba de permisos SQL de las dos bases
 docs                  Documentación y evidencias
 ```
 
-## Puesta en marcha (Linux)
+## Cómo usar la aplicación
 
-Requisitos: Git, Docker con Compose, JDK 25 y Node.js 24. Puertos libres: 5432, 8080 y 4173 (5173 para desarrollo).
+Los comandos son para Linux. En Windows, los mismos dentro de Ubuntu (WSL) con Docker Desktop abierto.
 
-La build está en `build/`, solo en la rama `release`. En Windows, los mismos comandos funcionan dentro de WSL con Ubuntu.
+### 1. Instalar lo que falte
+
+| Programa | Comprobar | Versión |
+|---|---|---|
+| Git | `git --version` | Cualquiera |
+| Docker con Compose | `docker compose version` | v2 o superior |
+| Java (JDK) | `java -version` | 25 |
+| Node.js | `node -v` | 24 |
+
+En Ubuntu (probado en 24.04 y 26.04):
 
 ```bash
-# 0. Clonar la versión que se entrega
+sudo apt update
+sudo apt install -y git curl openssl openjdk-25-jdk-headless
+
+# Docker (no hace falta con Docker Desktop). Después, cierra la sesión y vuelve a entrar
+sudo apt install -y docker.io docker-compose-v2
+sudo usermod -aG docker $USER
+
+# Node.js 24
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+### 2. Descargar y configurar (solo la primera vez)
+
+La aplicación compilada está en `build/`, solo en la rama `release`. El repositorio es privado: hace falta una cuenta con acceso.
+
+```bash
 git clone --branch release https://github.com/Jordig10/IncidentHub.git
 cd IncidentHub
 
-# 1. Configuración local (las contraseñas NO se suben al repositorio)
+# Crea el .env con contraseñas y claves aleatorias. No se sube al repositorio
 cp .env.example .env
 sed -i "s|^POSTGRES_SUPERUSER_PASSWORD=.*|POSTGRES_SUPERUSER_PASSWORD=$(openssl rand -hex 16)|; \
         s|^APP_DB_PASSWORD=.*|APP_DB_PASSWORD=$(openssl rand -hex 16)|; \
         s|^LOG_DB_PASSWORD=.*|LOG_DB_PASSWORD=$(openssl rand -hex 16)|; \
         s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|; \
         s|^STORAGE_KEY=.*|STORAGE_KEY=$(openssl rand -base64 32)|" .env
+```
 
-# Si ya tenías un .env de antes, añade solo la clave de los archivos:
-#   printf '\nSTORAGE_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
+### 3. Arrancar
 
-# 2. Crear las dos bases, sus usuarios SQL y cargar los datos ficticios
-docker compose up -d
+```bash
+# Las dos bases, con los datos de ejemplo
+docker compose up -d --wait
 sh db/tests/comprobar-permisos.sh        # esperado: "Fallos: 0"
 
-# 3. Arrancar el backend, desde la raíz del proyecto (http://localhost:8080)
+# Backend. Deja la terminal abierta
 java -jar build/backend/incidenthub.jar
+```
 
-# 4. Arrancar la web, en otra terminal y desde la raíz del proyecto
+En otra terminal, dentro de `IncidentHub`:
+
+```bash
 cd frontend && npm ci && npx vite preview --outDir ../build/frontend
 ```
 
-Abrir http://127.0.0.1:4173 y entrar con una de las cuentas de ejemplo. `Ctrl+C` para cada programa y `docker compose down` para las bases.
+Abre **http://127.0.0.1:4173** y entra con una de las [cuentas de ejemplo](#cuentas-de-ejemplo-ficticias).
 
-Para pasar las pruebas, desde la raíz del proyecto:
+### 4. Parar
+
+`Ctrl+C` en las dos terminales y `docker compose down`. Los datos se conservan. Para borrarlos y empezar de cero: `docker compose down -v`.
+
+### Si algo falla
+
+| Problema | Solución |
+|---|---|
+| Un puerto está ocupado | Cierra el programa que use el 5432 (bases), el 8080 (backend) o el 4173 (web) |
+| `UnsupportedClassVersionError` | Java no es la 25: elígela con `sudo update-alternatives --config java` |
+| Contraseña de la base incorrecta | El `.env` es más nuevo que las bases: empieza de cero |
+| Falta `STORAGE_KEY` | `printf '\nSTORAGE_KEY=%s\n' "$(openssl rand -base64 32)" >> .env` |
+
+## Pasar las pruebas
 
 ```bash
 (cd backend/incidenthub && ./mvnw test)                          # esperado: 63 pruebas y BUILD SUCCESS
 (cd frontend && npm ci && npm run lint && npm run build)         # esperado: sin errores
 ```
 
-### Para desarrollar
+## Desarrollar y generar `build/`
 
 ```bash
+# Desarrollar, cada uno en una terminal
 (cd backend/incidenthub && ./mvnw spring-boot:run)
-(cd frontend && npm ci && npm run dev)                           # en otra terminal: http://127.0.0.1:5173
-```
+(cd frontend && npm ci && npm run dev)                           # http://127.0.0.1:5173
 
-### Cómo se genera `build/`
-
-```bash
+# Generar build/
 (cd backend/incidenthub && ./mvnw clean package)
 (cd frontend && npm ci && npm run build)
 mkdir -p build/backend
 cp backend/incidenthub/target/incidenthub-0.0.1-SNAPSHOT.jar build/backend/incidenthub.jar
 rm -rf build/frontend && cp -r frontend/dist build/frontend
 ```
-
-Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`.
 
 ## Cuentas de ejemplo (ficticias)
 
@@ -103,9 +141,9 @@ Reiniciar las bases desde cero: `docker compose down -v && docker compose up -d`
 | `admin1` | `Admin1!` | Administrador | Crear usuarios, cambiar su rol y consultar el registro interno |
 | `empleado2` | `Empleado2!` | Empleado | Segunda cuenta para probar que un empleado no accede a incidentes ajenos |
 
-## Pruebas
+## Resultado de las pruebas
 
-| # | Orden | Qué prueba | Resultado esperado | Resultado obtenido (17 dic 2026) |
+| # | Orden | Qué prueba | Resultado esperado | Resultado obtenido |
 |---|---|---|---|---|
 | 1 | `sh db/tests/comprobar-permisos.sh` | R07: cada usuario SQL solo accede a su base y con permisos mínimos | 8 líneas OK y `Fallos: 0` | 8 OK, 0 fallos en WSL Ubuntu: [permisos-bases-de-datos.txt](docs/evidencias/permisos-bases-de-datos.txt) |
 | 2 | `cd backend/incidenthub && ./mvnw test` | Contrato HTTP, permisos por rol y por recurso, transiciones, subida, descarga y cifrado de archivos, registro interno. Usa un PostgreSQL real con los scripts de `db/` (Testcontainers; necesita Docker) | `BUILD SUCCESS`, 63 tests sin fallos | 31 dic 2026: 63/63 en Ubuntu (WSL): [arranque-build-ubuntu.txt](docs/evidencias/arranque-build-ubuntu.txt), y en Windows 11: [cifrado-archivos-green.txt](docs/evidencias/tdd/cifrado-archivos-green.txt). Antes del cifrado, 22 dic: 59/59 en un contenedor Linux: [archivos-incidente-green.txt](docs/evidencias/tdd/archivos-incidente-green.txt) |
